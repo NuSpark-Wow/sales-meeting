@@ -392,21 +392,11 @@ h3{font-size:1.15rem}
 <script>
 /* =========================================================
    CONFIG
-   Images: upload to the repo root with these names (or change
+   Seat images: upload to the repo root with these names (or change
    IMG_BASE to a folder or WordPress URL). Missing images show
-   a styled placeholder.
+   a styled placeholder. The top banner is drawn in code.
    ========================================================= */
 const IMG_BASE = '';
-const BANNER = [
-  {img:'sales1.jpg', label:'The Sales Floor'},
-  {img:'sales2.jpg', label:'The Handshake'},
-  {img:'sales3.jpg', label:'The Pipeline Board'},
-  {img:'sales4.jpg', label:"The Manager's Office"},
-  {img:'sales5.jpg', label:'The Demo'},
-  {img:'sales6.jpg', label:'The Closing Table'},
-  {img:'sales7.jpg', label:'The Team Huddle'},
-  {img:'sales8.jpg', label:'Growth'}
-];
 
 const PAUL = {key:'paul', role:'Mr. Paul', blurb:'Chairs the meeting', img:'sales21.jpg', voice:'cjVigY5qzO86Huf0OWal', color:'#fbbf24'};
 
@@ -547,6 +537,20 @@ const CONCEPTS = [
   {g:'Sales Roles & Tools', items:['SDR vs. AE vs. Account Manager','Sales Ops & the CRM','Sales Engagement Tools','AI in Sales']}
 ];
 
+
+/* Voice rotation: every visit (and every Back to Start) each seat gets a fresh
+   voice from these pools. No two people share a voice. Mr. Paul stays the same. */
+const VOICE_POOL = {
+  m: ['bPMKpgEe88vKSwusXTMU','eVbXsk380msCd98VvvmQ','x8EpqJ1pKzP4vo35tTCm','SSTrRN1FMEUzdUkVoE1T','fIoDqeVKE9jI9AGvEvZU','iP95p4xoKVk53GoZ742B','pNInz6obpgDQGcFmaJgB','TX3LPaxmHKxFdv7VOQHJ','87sr5H2kTKYCAx3ML9aR','O5TYS1yUXiYQFGY4QSlY','nPczCjzI2devNBz1zQrb','HRZ6pqnQAMQQtVJ5Hm1E'],
+  f: ['VUGQSU6BSEjkbudnJbOj','umwdC76NumBsGtudno3p','c1uwEpPUcC16tq1udqxk','XrExE9yKIg1WjnnlVkGX','yVdudGMGLMywTF0cxVIw','plP9aw1rizYgjFfuvLQ7','EXAVITQu4vr4xnSDxMaL','cgSgspJ2msm6clMCkdW9','W3Rk2MrllOWWYVX9H2B1','hpp4J3VqNfWAUOO0d1Us','bmAn0TLASQN7ctGBMHgN','7li2FesTkwg1glJviKzT']
+};
+function rotateVoices(){
+  const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const m = shuffle(VOICE_POOL.m), f = shuffle(VOICE_POOL.f);
+  const seats = [...CAST.floor, ...CAST.office, PARTNER.floor, PARTNER.office];
+  seats.forEach((c,i)=>{ c.voice = {m:m[i % m.length], f:f[i % f.length]}; });
+}
+
 /* =========================================================
    STATE
    ========================================================= */
@@ -622,6 +626,38 @@ function wallDecor(){
     `<svg viewBox="0 0 120 70"><rect x="1" y="1" width="118" height="68" rx="6" fill="none" stroke="${c}" stroke-width="2"/><polygon points="34,14 48,32 40,32 40,58 28,58 28,32 20,32" fill="#22c55e"/><polygon points="86,58 100,40 92,40 92,14 80,14 80,40 72,40" fill="#ef4444"/></svg>`,
     `<svg viewBox="0 0 120 70"><rect x="1" y="1" width="118" height="68" rx="6" fill="none" stroke="${c}" stroke-width="2"/><polyline points="10,52 26,44 42,46 58,30 74,32 90,20 110,16" fill="none" stroke="${o}" stroke-width="3"/><polyline points="10,60 26,56 42,52 58,48 74,42 90,36 110,30" fill="none" stroke="${t}" stroke-width="3" stroke-dasharray="5 4"/></svg>`
   ].join('');
+}
+
+
+/* Banner charts: trend lines up, flat and down, bars, funnel, pie, arrows. No labels. */
+function bannerCharts(){
+  const G='#22c55e', R='#ef4444', O='#f97316', Y='#fbbf24', T='#2dd4bf', grid='#363e52';
+  const frame = inner => `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block">
+    <rect width="160" height="120" fill="#1a1f2b"/>
+    <g stroke="${grid}" stroke-width="1">${[30,55,80,105].map(y=>`<line x1="12" y1="${y}" x2="150" y2="${y}"/>`).join('')}</g>
+    <line x1="12" y1="12" x2="12" y2="105" stroke="#4b5568" stroke-width="2"/><line x1="12" y1="105" x2="150" y2="105" stroke="#4b5568" stroke-width="2"/>
+    ${inner}</svg>`;
+  const up = (x,y,c) => `<polygon points="${x},${y} ${x+9},${y+12} ${x+3},${y+12} ${x+3},${y+22} ${x-3},${y+22} ${x-3},${y+12} ${x-9},${y+12}" fill="${c}"/>`;
+  const down = (x,y,c) => `<polygon points="${x},${y+22} ${x+9},${y+10} ${x+3},${y+10} ${x+3},${y} ${x-3},${y} ${x-3},${y+10} ${x-9},${y+10}" fill="${c}"/>`;
+  const flat = (x,y,c) => `<polygon points="${x+22},${y} ${x+10},${y-9} ${x+10},${y-3} ${x},${y-3} ${x},${y+3} ${x+10},${y+3} ${x+10},${y+9}" fill="${c}"/>`;
+  return [
+    // 1. Line trending up
+    frame(`<polyline points="18,95 40,84 58,88 78,66 98,70 118,44 140,26" fill="none" stroke="${G}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${up(140,8,G)}`),
+    // 2. Bars climbing
+    frame(`${[[22,80],[44,68],[66,58],[88,44],[110,30]].map(([x,y])=>`<rect x="${x}" y="${y}" width="16" height="${105-y}" fill="${O}" rx="2"/>`).join('')}${up(140,14,G)}`),
+    // 3. Line trending down
+    frame(`<polyline points="18,30 40,38 60,34 80,56 100,60 120,78 140,90" fill="none" stroke="${R}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${down(140,8,R)}`),
+    // 4. Funnel
+    frame(`<polygon points="30,18 130,18 112,44 48,44" fill="${T}"/><polygon points="50,48 110,48 98,70 62,70" fill="${O}"/><polygon points="64,74 96,74 88,96 72,96" fill="${Y}"/>`),
+    // 5. Flat line
+    frame(`<polyline points="18,62 38,58 58,64 78,60 98,63 118,59 128,61" fill="none" stroke="${Y}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${flat(124,61,Y)}`),
+    // 6. Pie chart
+    frame(`<circle cx="80" cy="60" r="38" fill="${O}"/><path d="M80 60 L80 22 A38 38 0 0 1 114 77 Z" fill="${T}"/><path d="M80 60 L114 77 A38 38 0 0 1 56 90 Z" fill="${Y}"/><path d="M80 60 L56 90 A38 38 0 0 1 43 52 Z" fill="${G}"/>`),
+    // 7. Mixed bars, up and down
+    frame(`${[[20,50,G],[40,70,R],[60,40,G],[80,62,R],[100,34,G],[120,48,R]].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="14" height="${105-y}" fill="${c}" opacity=".9" rx="2"/>`).join('')}${up(52,12,G)}${down(92,10,R)}`),
+    // 8. Growth area with forecast
+    frame(`<polygon points="18,98 40,90 62,86 84,72 106,62 128,46 128,105 18,105" fill="${T}" opacity=".35"/><polyline points="18,98 40,90 62,86 84,72 106,62 128,46" fill="none" stroke="${T}" stroke-width="4" stroke-linecap="round"/><polyline points="128,46 146,30" fill="none" stroke="${G}" stroke-width="4" stroke-dasharray="5 4"/>${up(146,8,G)}`)
+  ];
 }
 
 /* =========================================================
@@ -962,7 +998,7 @@ function setupBarHTML(){
    ========================================================= */
 let setupReturn = null;
 function goStart(){
-  ACTION_SEQ++; stopAll(false);
+  ACTION_SEQ++; stopAll(false); rotateVoices();
   ['scrSetup','scrRoom','scrEdu'].forEach(id=>show(id,false)); show('scrStart');
   S.area=null; S.history=[]; S.topic=null; S.summary=''; S.practice=null;
   window.scrollTo({top:0,behavior:'smooth'});
@@ -1318,8 +1354,9 @@ async function termAskGo(){
    WIRE UP
    ========================================================= */
 function init(){
-  // Banner
-  $('banner').innerHTML = BANNER.map(b=>`<div class="tile"><img src="${IMG_BASE}${b.img}" alt="${esc(b.label)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="fb" style="display:none">${esc(b.label)}</div></div>`).join('');
+  rotateVoices();
+  // Banner: chart visuals with mixed trends (no words)
+  $('banner').innerHTML = bannerCharts().map(svg=>`<div class="tile">${svg}</div>`).join('');
 
   // Input boxes
   ownBox = inputBox($('ownTopicBox'), {rows:2, ex:'Example: How do I follow up after a demo when the buyer goes quiet?'});
