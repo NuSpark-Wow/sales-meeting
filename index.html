@@ -442,12 +442,12 @@ const TOPICS = {
   floor: [
     {t:'Sales 101', d:'How a sale moves from first contact to signed deal, who does what, the key terms.'},
     {t:'Prospecting & Outreach', d:'Finding the right buyers, then reaching them by email, phone, voicemail, text and LinkedIn.'},
-    {t:'Discovery & Listening', d:'Asking good questions and hearing what the buyer really needs.'},
-    {t:'Qualifying the Deal', d:'Budget, decision-maker, need and timing. Is this real?'},
+    {t:'Discovery & Listening', d:'Asking good questions and hearing what the buyer really needs.', cover:'Opening the meeting with a short agenda: why it works, a sample opener tailored to the setup (what we will cover, what the buyer wants to add, and agreeing to decide next steps at the end), and common mistakes like skipping it or a 10-point agenda. Then the questioning and listening skills.'},
+    {t:'Qualifying the Deal', d:'Budget, decision-maker, need and timing. Is this real?', cover:'Finding the compelling reasons to act, the gap between where the buyer is and where they want to be, and the cost of doing nothing (many deals are lost to no decision, not to a competitor). Give sample questions that uncover the gap and its impact.'},
     {t:'Demos & Presentations', d:'Showing value, not features.'},
     {t:'Selling to Decision-Makers', d:'CEOs, CFOs, buying committees, and helping your inside champion sell for you.'},
     {t:'Objection Gym', d:'Price, timing, "we already have someone," "send me info."'},
-    {t:'Negotiating & Closing', d:'Proposals, pricing talks, asking for the business, clear next steps.'}
+    {t:'Negotiating & Closing', d:'Proposals, pricing talks, asking for the business, clear next steps.', cover:'Handling last-minute surprises: a new decision-maker appears, sudden price pushback at the end, a request to start over, or a competitor shows up late. How to prevent them earlier in the process and how to respond calmly when they happen.'}
   ],
   office: [
     {t:'Building the Team', d:'Roles, hiring reps, the first 90 days.'},
@@ -477,8 +477,12 @@ const GLOSSARY = {
     ['Lead','Someone who has shown interest or fits your target, and is worth following up with.','A visitor who downloaded your price guide.'],
     ['Pipeline','All the deals you\'re working on right now, organized by how close they are to closing.','Ten deals: four in discovery, three in proposal, three in negotiation.'],
     ['Sales Funnel','The path buyers take from first hearing about you to buying. Many enter at the top; fewer come out the bottom.','1,000 ad clicks become 100 leads, 20 meetings and 5 customers.'],
+    ['Meeting Agenda','A quick plan you share at the start of a sales meeting: what you\'ll cover, what the buyer wants to add, and that you\'ll agree on next steps at the end.','"I\'d like to learn how you handle this today, share a few ideas, then decide together if a next step makes sense. What would you add?"'],
     ['Discovery','The early conversation where you ask questions to understand the buyer\'s situation and needs.','"Walk me through how you handle scheduling today."'],
     ['Pain Point','A specific problem or frustration the buyer wants solved.','"Our invoices go out two weeks late every month."'],
+    ['Compelling Reason','The specific, urgent reason the buyer needs to act now rather than someday.','A new regulation takes effect in June and they\'re not ready.'],
+    ['Cost of Inaction','What it costs the buyer to keep doing nothing: lost money, time, customers or risk. Also called the cost of doing nothing.','Losing $8,000 a month to errors adds up to almost $100,000 a year.'],
+    ['Unique Selling Proposition','The one thing that makes you different from every other option the buyer has. Often shortened to USP.','The only provider that guarantees same-day repairs.'],
     ['Value Proposition','A clear statement of the result the buyer gets from you and why it matters to them.','"We cut your month-end close from ten days to three."'],
     ['Qualifying','Checking whether a prospect is a real opportunity: need, budget, authority and timing.','Finding out they have budget but can\'t start until next year.'],
     ['Decision-Maker','The person who can say yes and sign off on the purchase.','The CFO who approves anything over $25,000.'],
@@ -530,8 +534,8 @@ const CONCEPTS = [
   {g:'How Selling Works', items:['The Sales Funnel','The Pipeline','The Sales Cycle','Inbound vs. Outbound']},
   {g:'Ways to Sell', items:['Consultative Selling','Value-Based Selling','Solution Selling','Account-Based Selling','Transactional Selling','Relationship Selling']},
   {g:'Buyers & Buying', items:['Buyer Personas','Buying Committees','Decision-Makers vs. Influencers','How Buyers Research Today']},
-  {g:'Leads & Qualifying', items:['What Counts as a Lead','MQL vs. SQL','Lead Scoring','Qualifying Checklists']},
-  {g:'Conversations', items:['Discovery','Active Listening','Open vs. Closed Questions','Handling Objections']},
+  {g:'Leads & Qualifying', items:['What Counts as a Lead','MQL vs. SQL','Lead Scoring','Qualifying Checklists','Compelling Reasons','The Cost of Doing Nothing']},
+  {g:'Conversations', items:['Meeting Agendas','Discovery','Active Listening','Open vs. Closed Questions','Handling Objections','Last-Minute Surprises']},
   {g:'Closing & Deals', items:['Proposals','Negotiation','Discounting','Contracts & Renewals']},
   {g:'Sales Numbers', items:['Quota','Win Rate & Conversion Rate','Average Deal Size','CAC & Lifetime Value']},
   {g:'Sales Roles & Tools', items:['SDR vs. AE vs. Account Manager','Sales Ops & the CRM','Sales Engagement Tools','AI in Sales']}
@@ -1086,7 +1090,7 @@ async function startMeeting(topicTitle, request, title){
 }
 function meetingRequest(topic){
   return `TOPIC: ${topic.t} (${topic.d})
-Run the meeting for this user's setup. Mr. Paul opens in 1–2 sentences. Then the team teaches the topic in about 12–14 turns total, each 2–5 sentences, passing naturally between people. Include: what it is and why it matters, how to do it step by step, a concrete example tailored to the setup (sample lines or questions), common mistakes, and one quick tip to try this week. Mr. Paul closes by inviting the user to ask a question, go deeper, or hit Practice It.`;
+Run the meeting for this user's setup. Mr. Paul opens in 1–2 sentences. Then the team teaches the topic in about 12–14 turns total, each 2–5 sentences, passing naturally between people. Include: what it is and why it matters, how to do it step by step, a concrete example tailored to the setup (sample lines or questions), common mistakes, and one quick tip to try this week. Mr. Paul closes by inviting the user to ask a question, go deeper, or hit Practice It.${topic.cover ? `\nBE SURE TO COVER: ${topic.cover}` : ''}`;
 }
 function showClarify(q){
   const box=$('transcript');
@@ -1168,7 +1172,7 @@ function practiceSystem(){
 Buyer: ${S.setup.title||'a decision-maker'} at a ${S.setup.size||'mid-size'} ${S.setup.industry||''} organization. The user sells: ${S.setup.sell||'a business product or service'}. Deal/cycle: ${S.setup.cycle||'typical'}.
 Personality: ${b.k} — ${b.d}
 Difficulty: ${p.diff}. Easy = fairly open and gives information when asked. Medium = realistic, raises a couple of objections, makes the seller earn the next step. Tough = busy, guarded, several objections, short answers until the seller earns trust.
-Scenario focus: ${S.topic||'a first sales conversation'}. Shape the conversation around this (for example, objections for Objection Gym, a cold call for Prospecting, price talks for Negotiating).
+Scenario focus: ${S.topic||'a first sales conversation'}. Shape the conversation around this (for example, objections for Objection Gym, a cold call for Prospecting, price talks for Negotiating). If the topic is Negotiating & Closing and difficulty is Medium or Tough, spring one realistic last-minute surprise partway through (a new decision-maker, sudden budget cut, or a late competitor quote).
 Stay fully in character. Speak naturally, 1–4 sentences per reply, no stage directions, no coaching, no lists. Don't agree too easily. Give details when the seller asks good questions. Invent realistic but generic company details. Never use real company names.`;
   }
   const r = REPS.find(x=>x.k===p.type);
@@ -1235,7 +1239,7 @@ async function practiceEnd(){
   const out=$('ppDebrief');
   out.innerHTML = '<div class="thinking">The '+coach.role+' is writing your debrief</div>';
   try{
-    const txt = await ai(`${RULES}\nYou are the ${coach.role} giving a debrief after a practice role-play. Be honest, specific and encouraging. Quote the user's own lines when useful.
+    const txt = await ai(`${RULES}\nYou are the ${coach.role} giving a debrief after a practice role-play. Be honest, specific and encouraging. Quote the user's own lines when useful.${floor ? ' Always check two things and mention them in What Worked or What to Fix: did the user open with a short agenda, and did they end with a clear, agreed next step with a date? If not, show a better opening or closing line.' : ''}
 Return ONLY JSON: {"scores":[{"area":"${areas[0]}","rating":"Strong|Getting There|Work On It","note":"one sentence"},{"area":"${areas[1]}",...},{"area":"${areas[2]}",...}],"debrief":"markdown with sections: ### What Worked, ### What to Fix, ### Better Lines to Try (3–5 lines they could have said), ### Practice Next"}`,
       [{role:'user', content:`SETUP:\n${setupText()}\nTOPIC: ${S.topic}\nPRACTICE PARTNER: ${S.practice.type} (${S.practice.diff})\n\nCONVERSATION:\n${practiceLog()||'(the user ended before saying anything)'}`}], 2000);
     const j=parseJSON(txt);
