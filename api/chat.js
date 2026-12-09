@@ -31,26 +31,41 @@ module.exports = async (req, res) => {
       .map(m => ({ role: m.role, content: m.content.slice(0, 20000) }));
     if (!clean.length || clean[0].role !== 'user') return res.status(400).json({ error: 'Nothing to send' });
 
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
+    const model = process.env.ANTHROPIC_MODEL || DEFAULT_MODEL;
+    const call = (withThinkingOff) => fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-api-key': process.env.ANTHROPIC_API_KEY,
         'anthropic-version': '2023-06-01'
       },
-      body: JSON.stringify({
-        model: process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
-        max_tokens,
-        thinking: { type: 'disabled' }, // no hidden thinking first: faster, and it can't use up the room for the answer
-        system,
-        messages: clean
-      })
+      body: JSON.stringify(Object.assign(
+        { model, max_tokens, system, messages: clean },
+        // No hidden thinking first: faster, and it can't use up the room for the answer.
+        withThinkingOff ? { thinking: { type: 'disabled' } } : {}
+      ))
     });
 
-    const data = await r.json();
+    // 1st try: thinking off. If the model rejects that setting (400), try again without it.
+    // If the AI is busy (429/5xx), wait a moment and try once more.
+    let thinkingOff = true;
+    let r = await call(thinkingOff);
+    let data = await r.json().catch(() => ({}));
+    if (r.status === 400) {
+      console.error('Anthropic 400, retrying without thinking setting', data);
+      thinkingOff = false;
+      r = await call(thinkingOff);
+      data = await r.json().catch(() => ({}));
+    }
+    if (r.status === 429 || r.status >= 500) {
+      await new Promise(ok => setTimeout(ok, 1500));
+      r = await call(thinkingOff);
+      data = await r.json().catch(() => ({}));
+    }
     if (!r.ok) {
-      console.error('Anthropic error', data);
-      return res.status(502).json({ error: 'The team had trouble answering. Please try again.' });
+      console.error('Anthropic error', r.status, data);
+      const why = (data && data.error && data.error.message) ? ' (' + String(data.error.message).slice(0, 140) + ')' : '';
+      return res.status(502).json({ error: 'The team had trouble answering. Please try again.' + why });
     }
     const text = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n');
     return res.status(200).json({ text });
