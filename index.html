@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Sales Meeting | Learn...Wow!</title>
+<style>
+:root{
+  --bg:#13161e; --panel:#1d2230; --panel2:#262d3d; --line:#363e52;
+  --ink:#f4efe5; --muted:#aab0bf; --accent:#f97316; --accent2:#fbbf24;
+  --teal:#2dd4bf; --good:#22c55e; --mid:#eab308; --bad:#ef4444;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.55}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:14px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:.2em 0 .4em;line-height:1.2}
+h1{font-size:2.3rem;letter-spacing:.5px}
+h2{font-size:1.5rem}
+h3{font-size:1.15rem}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+
+/* Banner */
+.banner{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:12px}
+.banner .tile{aspect-ratio:4/3;border-radius:10px;overflow:hidden;position:relative;background:linear-gradient(135deg,#2a3245,#1a1f2b);border:1px solid var(--line)}
+.banner img{width:100%;height:100%;object-fit:cover;display:block}
+.banner .fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.72rem;color:var(--accent2);padding:6px;font-weight:600}
+@media(max-width:760px){.banner{grid-template-columns:repeat(4,1fr)}}
+
+/* Header */
+.head{text-align:center;margin:6px 0 10px}
+.head .sub{color:var(--muted);max-width:760px;margin:0 auto;font-size:1.05rem}
+.head .tag{display:inline-block;background:rgba(249,115,22,.15);color:var(--accent);border:1px solid rgba(249,115,22,.4);border-radius:20px;padding:2px 12px;font-size:.8rem;margin-bottom:6px;letter-spacing:.4px}
+
+/* Controls */
+.controls{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:rgba(19,22,30,.96);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:12px}
+.btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:.88rem}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1b1b1b;font-weight:700}
+.btn.gold{background:var(--accent2);border-color:var(--accent2);color:#1b1b1b;font-weight:700}
+.btn.teal{background:var(--teal);border-color:var(--teal);color:#0d1b1a;font-weight:700}
+.btn.on{background:rgba(249,115,22,.2);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.controls label{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.controls input[type=range]{width:90px;accent-color:var(--accent)}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.hidden{display:none!important}
+
+/* Start cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:860px){.cards{grid-template-columns:1fr}}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;transition:.15s;text-align:left;color:var(--ink)}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card .icon{font-size:2rem}
+.card h3{color:var(--accent2)}
+.card ul{margin:.4em 0 0 1.1em;padding:0;color:var(--muted);font-size:.9rem}
+
+/* Setup */
+.q{margin:14px 0}
+.q .ql{font-weight:700;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:6px 13px;font-size:.88rem}
+.chip.sel{background:var(--accent);border-color:var(--accent);color:#1b1b1b;font-weight:700}
+.other{margin-top:8px}
+
+/* Input box */
+.ib textarea,.ib input[type=text]{width:100%;background:#0f1218;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:1rem;font-family:inherit;resize:vertical}
+.ib textarea:focus,.ib input[type=text]:focus{outline:none;border-color:var(--accent)}
+.ib .tools{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;align-items:center}
+.ib .tools button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:3px 9px;font-size:.78rem}
+.ib .tools button.live{border-color:var(--bad);color:var(--bad)}
+.ib .ex{font-size:.8rem;color:var(--muted);margin-top:4px}
+.erasebox{background:#0f1218;border:1px dashed var(--bad);border-radius:10px;padding:10px;min-height:60px;line-height:2}
+.erasebox span{padding:2px 4px;border-radius:4px;cursor:pointer}
+.erasebox span:hover{background:rgba(239,68,68,.3);text-decoration:line-through}
+
+/* Setup bar */
+.setupbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:.88rem}
+.setupbar b{color:var(--accent2)}
+
+/* Room */
+.room{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px;padding:14px 14px 18px}
+.room.floor{background:radial-gradient(ellipse at top,#3a2a1e 0%,#1d1a1a 60%,#14141a 100%)}
+.room.office{background:radial-gradient(ellipse at top,#1d3436 0%,#17222a 60%,#131a20 100%)}
+.wall{display:flex;justify-content:center;gap:10px;opacity:.55;margin-bottom:10px;flex-wrap:wrap}
+.wall svg{height:58px;width:auto}
+.roomtitle{text-align:center;margin-bottom:10px}
+.roomtitle h2{color:var(--accent2);margin:0}
+.seats{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.seat{text-align:center;width:128px}
+.seat .av{width:86px;height:86px;border-radius:50%;margin:0 auto 6px;overflow:hidden;border:3px solid var(--line);background:#222;position:relative}
+.seat .av img,.seat .av svg{width:100%;height:100%;object-fit:cover;display:block}
+.seat.talk .av{border-color:var(--accent);box-shadow:0 0 18px rgba(249,115,22,.7)}
+.seat .nm{font-weight:700;font-size:.9rem}
+.seat .pr{font-size:.75rem;color:var(--muted)}
+.seat.chair .av{border-color:var(--accent2)}
+
+/* Topics */
+.topics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:860px){.topics{grid-template-columns:repeat(2,1fr)}}
+.topic{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;color:var(--ink)}
+.topic:hover{border-color:var(--accent)}
+.topic .n{color:var(--accent);font-weight:800;font-size:.8rem}
+.topic .t{font-weight:700;margin:2px 0 4px}
+.topic .d{font-size:.8rem;color:var(--muted)}
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:700px){.extras{grid-template-columns:1fr}}
+
+/* Transcript */
+.transcript{max-height:62vh;overflow-y:auto;padding-right:6px}
+.msg{display:flex;gap:10px;margin:10px 0;align-items:flex-start}
+.msg .mav{width:42px;height:42px;border-radius:50%;overflow:hidden;flex:none;border:2px solid var(--line)}
+.msg .mav img,.msg .mav svg{width:100%;height:100%;object-fit:cover;display:block}
+.msg .bub{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;flex:1}
+.msg .who{font-size:.78rem;font-weight:700;margin-bottom:3px}
+.msg.user .bub{background:rgba(45,212,191,.1);border-color:rgba(45,212,191,.4)}
+.msg.sys .bub{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.4)}
+.bub p{margin:.35em 0}
+.bub ul,.bub ol{margin:.3em 0 .3em 1.2em;padding:0}
+.bub b,.md b{color:var(--accent2)}
+.md h3,.md h4{color:var(--accent);margin:1em 0 .3em}
+.md h4{font-size:1rem}
+.gl{border-bottom:1px dotted var(--accent2);cursor:help}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.thinking{color:var(--muted);font-style:italic;padding:8px}
+.thinking:after{content:"";animation:dots 1.2s steps(4,end) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+/* Picker grid */
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:700px){.grid6{grid-template-columns:repeat(2,1fr)}}
+.pick{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;color:var(--ink)}
+.pick.sel{border-color:var(--accent);background:rgba(249,115,22,.12)}
+.pick .t{font-weight:700;color:var(--accent2)}
+.pick .d{font-size:.82rem;color:var(--muted)}
+
+/* Scorecard */
+.score{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+@media(max-width:700px){.score{grid-template-columns:1fr}}
+.sc{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.sc .ar{font-size:2.2rem;line-height:1}
+.sc .lv{font-weight:800}
+.sc.s .ar,.sc.s .lv{color:var(--good)}
+.sc.g .ar,.sc.g .lv{color:var(--mid)}
+.sc.w .ar,.sc.w .lv{color:var(--bad)}
+
+/* Education */
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.glist{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:760px){.glist{grid-template-columns:1fr}}
+.gitem{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.gitem .gt{font-weight:800;color:var(--accent2)}
+.gitem .ge{font-size:.84rem;color:var(--muted);margin-top:3px}
+.cgroups{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:760px){.cgroups{grid-template-columns:1fr}}
+.cg{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.cg h3{color:var(--accent2);font-size:1.02rem}
+
+/* Popover */
+#pop{position:absolute;z-index:60;max-width:320px;background:#0f1218;border:1px solid var(--accent2);border-radius:10px;padding:10px 12px;font-size:.88rem;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#pop .pt{font-weight:800;color:var(--accent2)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--accent);color:#1b1b1b;font-weight:700;padding:8px 16px;border-radius:20px;z-index:80;display:none}
+.foot{text-align:center;color:var(--muted);font-size:.8rem;margin:20px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Banner of images -->
+  <div class="banner" id="banner"></div>
+
+  <div class="head">
+    <div class="tag">BUSINESS...WOW!</div>
+    <h1>The Sales Meeting</h1>
+    <div class="sub">Learn to sell, and learn to lead a sales team, in any kind of business. Sit in with a sales team, practice against tough buyers, and walk out with a plan.</div>
+  </div>
+
+  <!-- Usual controls -->
+  <div class="controls" id="controls">
+    <button class="btn on" id="cMute">Voice: On</button>
+    <label>Speed <input type="range" id="cSpeed" min="0.8" max="1.3" step="0.05" value="1"></label>
+    <button class="btn" id="cPause">Pause</button>
+    <button class="btn" id="cStop">Stop</button>
+    <button class="btn" id="cRestart">Restart</button>
+    <button class="btn" id="cClose">Close</button>
+    <button class="btn" id="cHome">Back to Start</button>
+  </div>
+
+  <!-- START SCREEN -->
+  <div id="scrStart">
+    <div class="panel">
+      <h2 style="text-align:center">Where do you want to go?</h2>
+      <p class="muted" style="text-align:center;margin-top:0">Mr. Paul chairs every meeting. Pick a room, tell the team what you sell and who you sell to, and they tailor everything to you.</p>
+      <div class="cards">
+        <button class="card" data-go="edu">
+          <div class="icon">📘</div>
+          <h3>Sales Education</h3>
+          <div>Sales concepts and definitions in plain English. Open to anyone, with no setup needed.</div>
+          <ul><li>The Sales Glossary</li><li>Sales Concepts Explained (8 groups)</li><li>Ask about anything</li></ul>
+        </button>
+        <button class="card" data-go="floor">
+          <div class="icon">🤝</div>
+          <h3>The Sales Floor</h3>
+          <div>For anyone who sells. Learn the skills, then practice against six kinds of buyers.</div>
+          <ul><li>8 topics, from Sales 101 to Closing</li><li>Practice It role-play</li><li>Debrief and scorecard</li></ul>
+        </button>
+        <button class="card" data-go="office">
+          <div class="icon">📈</div>
+          <h3>The Manager's Office</h3>
+          <div>For owners and sales leaders. Build, coach and run a sales team.</div>
+          <ul><li>8 topics, from hiring to forecasting</li><li>Practice coaching four kinds of reps</li><li>Debrief and scorecard</li></ul>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETUP SCREEN -->
+  <div id="scrSetup" class="hidden">
+    <div class="panel">
+      <h2>Set up your meeting</h2>
+      <p class="muted" style="margin-top:0">Your answers tailor every lesson, example, objection and practice buyer. Pick one in each row, or choose Other and type your own.</p>
+      <div id="setupQs"></div>
+      <div class="actions">
+        <button class="btn primary" id="setupGo">Enter the Room</button>
+        <button class="btn" id="setupBack">Back</button>
+      </div>
+      <div class="small muted" id="setupMsg"></div>
+    </div>
+  </div>
+
+  <!-- ROOM SCREEN -->
+  <div id="scrRoom" class="hidden">
+    <div class="setupbar" id="setupBar"></div>
+    <div class="room" id="roomBox">
+      <div class="wall" id="wallDecor"></div>
+      <div class="roomtitle"><h2 id="roomName"></h2><div class="small muted" id="roomSub"></div></div>
+      <div class="seats" id="seatsRow"></div>
+      <div style="text-align:center;margin-top:10px"><button class="btn" id="teamBtn">Team Settings</button></div>
+      <div id="teamPanel" class="panel hidden" style="margin-top:12px"></div>
+    </div>
+
+    <!-- Topic picker -->
+    <div id="topicPanel" class="panel">
+      <h3>Pick a topic</h3>
+      <div class="topics" id="topicGrid"></div>
+      <div class="extras">
+        <div class="pick">
+          <div class="t">Choose Your Own Topic</div>
+          <div class="d" style="margin-bottom:6px">Any sales question or situation you want the team to tackle.</div>
+          <div id="ownTopicBox"></div>
+          <button class="btn primary" id="ownTopicGo" style="margin-top:6px">Start the Meeting</button>
+        </div>
+        <div class="pick">
+          <div class="t">Review My Work</div>
+          <div class="d" style="margin-bottom:6px">Paste an email, script, pitch or call notes, or upload a .txt file. The team reviews it and shows you how to make it better.</div>
+          <div id="reviewBox"></div>
+          <div class="actions" style="margin:6px 0 0">
+            <label class="btn" style="display:inline-block">Upload .txt<input type="file" id="reviewFile" accept=".txt,.md,text/plain" class="hidden"></label>
+            <button class="btn primary" id="reviewGo">Review It</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meeting -->
+    <div id="meetPanel" class="panel hidden">
+      <h3 id="meetTitle"></h3>
+      <div class="transcript" id="transcript"></div>
+      <div class="actions" id="meetActions">
+        <button class="btn primary" id="aPractice">Practice It</button>
+        <button class="btn" id="aMoreTopic">Go Deeper</button>
+        <button class="btn gold" id="aSummary">End Meeting and Get Summary</button>
+        <button class="btn" id="aTopics">Pick Another Topic</button>
+      </div>
+      <div class="q" style="margin-bottom:0">
+        <div class="ql">Jump in</div>
+        <div class="chips" id="askTo"></div>
+        <div id="askBox" style="margin-top:8px"></div>
+        <div class="actions">
+          <button class="btn teal" id="aAsk">Ask a Question</button>
+          <button class="btn" id="aInterrupt">Interrupt with a Comment</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Practice setup -->
+    <div id="practiceSetup" class="panel hidden">
+      <h3 id="psTitle"></h3>
+      <p class="muted small" id="psSub" style="margin-top:0"></p>
+      <div id="psGrid"></div>
+      <div class="q"><div class="ql">Difficulty</div><div class="chips" id="psDiff"></div></div>
+      <div class="q"><div class="ql">Voice and look</div><div class="chips" id="psGender"></div></div>
+      <div class="actions">
+        <button class="btn primary" id="psGo">Start Practice</button>
+        <button class="btn" id="psBack">Back to the Meeting</button>
+      </div>
+    </div>
+
+    <!-- Practice session -->
+    <div id="practicePanel" class="panel hidden">
+      <h3 id="ppTitle"></h3>
+      <div class="small muted" id="ppSub"></div>
+      <div class="transcript" id="ppTranscript"></div>
+      <div id="ppBox" style="margin-top:8px"></div>
+      <div class="actions">
+        <button class="btn teal" id="ppSend">Send</button>
+        <button class="btn" id="ppHint">Ask the Coach for a Hint</button>
+        <button class="btn gold" id="ppEnd">End and Get Debrief</button>
+        <button class="btn" id="ppQuit">Back to the Meeting</button>
+      </div>
+      <div id="ppDebrief"></div>
+    </div>
+
+    <!-- Summary -->
+    <div id="sumPanel" class="panel hidden">
+      <h3>Meeting Summary</h3>
+      <div class="md" id="sumBody"></div>
+      <div class="actions" id="sumActions">
+        <button class="btn" id="sDlSum">Download Summary</button>
+        <button class="btn" id="sDlTr">Download Transcript</button>
+        <button class="btn" id="sCopy">Copy Summary</button>
+        <button class="btn gold" id="sOther">Copy into Another AI</button>
+        <button class="btn" id="sBack">Back to the Room</button>
+      </div>
+      <div class="q">
+        <div class="ql">Questions about the summary?</div>
+        <div id="sumAskBox"></div>
+        <div class="actions"><button class="btn teal" id="sAsk">Ask</button></div>
+        <div class="md" id="sumAnswers"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDUCATION SCREEN -->
+  <div id="scrEdu" class="hidden">
+    <div class="setupbar" id="eduBar"></div>
+    <div class="panel">
+      <h2>Sales Education</h2>
+      <p class="muted" style="margin-top:0">Plain-English definitions and short lessons on the big ideas in sales. Tap any concept to learn it, then ask follow-up questions.</p>
+      <div class="tabs">
+        <button class="btn on" id="tGloss">The Sales Glossary</button>
+        <button class="btn" id="tConc">Sales Concepts Explained</button>
+      </div>
+
+      <div id="eduGloss">
+        <div class="tabs">
+          <button class="btn on" data-gtab="seller">Seller Terms</button>
+          <button class="btn" data-gtab="manager">Manager Terms</button>
+        </div>
+        <div class="ql" style="font-weight:700">Search the glossary</div>
+        <div id="glossSearchBox" style="margin:6px 0 12px"></div>
+        <div class="glist" id="glossList"></div>
+        <div class="q">
+          <div class="ql">Don't see a term? Ask about it</div>
+          <div id="termAskBox"></div>
+          <div class="actions"><button class="btn teal" id="termAskGo">Explain It</button></div>
+          <div class="md" id="termAnswer"></div>
+        </div>
+      </div>
+
+      <div id="eduConc" class="hidden">
+        <div class="cgroups" id="concGroups"></div>
+      </div>
+
+      <div id="lessonPanel" class="hidden" style="margin-top:14px">
+        <div class="panel" style="background:var(--panel2)">
+          <div class="md" id="lessonBody"></div>
+          <div class="q">
+            <div class="ql">Ask about this</div>
+            <div id="lessonAskBox"></div>
+            <div class="actions">
+              <button class="btn teal" id="lessonAskGo">Ask</button>
+              <button class="btn" id="lessonCopy">Copy Lesson</button>
+              <button class="btn" id="lessonClose">Close Lesson</button>
+            </div>
+            <div class="md" id="lessonAnswers"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">The Sales Meeting is a Learn...Wow! learning experience from NuSpark Publishing. It's AI-powered, so double-check anything important before you act on it.</div>
+</div>
+
+<div id="pop" class="hidden"></div>
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   CONFIG
+   Images: upload to the repo root with these names (or change
+   IMG_BASE to a folder or WordPress URL). Missing images show
+   a styled placeholder.
+   ========================================================= */
+const IMG_BASE = '';
+const BANNER = [
+  {img:'sales1.jpg', label:'The Sales Floor'},
+  {img:'sales2.jpg', label:'The Handshake'},
+  {img:'sales3.jpg', label:'The Pipeline Board'},
+  {img:'sales4.jpg', label:"The Manager's Office"},
+  {img:'sales5.jpg', label:'The Demo'},
+  {img:'sales6.jpg', label:'The Closing Table'},
+  {img:'sales7.jpg', label:'The Team Huddle'},
+  {img:'sales8.jpg', label:'Growth'}
+];
+
+const PAUL = {key:'paul', role:'Mr. Paul', blurb:'Chairs the meeting', img:'sales21.jpg', voice:'cjVigY5qzO86Huf0OWal', color:'#fbbf24'};
+
+const CAST = {
+  floor: [
+    {key:'coach', role:'Sales Coach', blurb:'Reviews your approach, pushes you, gives the debrief and scorecard.', img:{m:'sales9.jpg',f:'sales10.jpg'}, voice:{m:'bPMKpgEe88vKSwusXTMU',f:'VUGQSU6BSEjkbudnJbOj'}, color:'#f97316', g:'f', p:'Bold'},
+    {key:'trainer', role:'Sales Trainer', blurb:'Teaches the method step by step in plain English.', img:{m:'sales11.jpg',f:'sales12.jpg'}, voice:{m:'eVbXsk380msCd98VvvmQ',f:'umwdC76NumBsGtudno3p'}, color:'#2dd4bf', g:'m', p:'Steady'},
+    {key:'enable', role:'Enablement Lead', blurb:'Hands you the tools: talk tracks, question lists, email frameworks, battlecards.', img:{m:'sales13.jpg',f:'sales14.jpg'}, voice:{m:'x8EpqJ1pKzP4vo35tTCm',f:'c1uwEpPUcC16tq1udqxk'}, color:'#a78bfa', g:'f', p:'Big Picture'}
+  ],
+  office: [
+    {key:'leader', role:'Sales Leader', blurb:'Veteran VP of Sales: hiring, coaching, quotas and pay.', img:{m:'sales15.jpg',f:'sales16.jpg'}, voice:{m:'SSTrRN1FMEUzdUkVoE1T',f:'XrExE9yKIg1WjnnlVkGX'}, color:'#f97316', g:'m', p:'Big Picture'},
+    {key:'ops', role:'Sales Ops Lead', blurb:'Process and numbers: stages, CRM, pipeline, forecasting, sales tech.', img:{m:'sales17.jpg',f:'sales18.jpg'}, voice:{m:'fIoDqeVKE9jI9AGvEvZU',f:'yVdudGMGLMywTF0cxVIw'}, color:'#2dd4bf', g:'f', p:'By the Numbers'},
+    {key:'mktg', role:'Marketing Partner', blurb:'The voice from across the hall: lead handoff, follow-up speed, shared goals.', img:{m:'sales19.jpg',f:'sales20.jpg'}, voice:{m:'iP95p4xoKVk53GoZ742B',f:'plP9aw1rizYgjFfuvLQ7'}, color:'#a78bfa', g:'m', p:'Steady'}
+  ]
+};
+const PARTNER = {
+  floor: {role:'The Buyer', img:{m:'sales22.jpg',f:'sales23.jpg'}, voice:{m:'pNInz6obpgDQGcFmaJgB',f:'EXAVITQu4vr4xnSDxMaL'}, color:'#ef4444'},
+  office:{role:'The Rep', img:{m:'sales24.jpg',f:'sales25.jpg'}, voice:{m:'TX3LPaxmHKxFdv7VOQHJ',f:'cgSgspJ2msm6clMCkdW9'}, color:'#ef4444'}
+};
+const PERSONALITIES = {
+  'Steady':'calm, patient, practical, explains step by step',
+  'Bold':'direct, energetic, pushes for action and challenges the user',
+  'By the Numbers':'metrics-driven, talks in measurable results and math',
+  'Big Picture':'strategic, connects everything to why it matters and where things are heading'
+};
+
+const BUYERS = [
+  {k:'Driver', d:'Busy and blunt. Wants the bottom line fast.'},
+  {k:'Analytical', d:'Wants proof, details and numbers.'},
+  {k:'Cautious', d:'Worried about risk and change. Needs safety, references and reassurance before saying yes.'},
+  {k:'Expressive', d:'Big-picture and excited, but easily sidetracked.'},
+  {k:'Skeptic', d:'Has been burned before and doesn\'t trust claims. "Prove it." "I\'ve heard that before."'},
+  {k:'Bargain Hunter', d:'Everything comes back to price. "Your competitor is cheaper."'}
+];
+const REPS = [
+  {k:'The Star', d:'Top performer who wants a raise or a promotion.'},
+  {k:'The Struggler', d:'Missing quota and getting defensive.'},
+  {k:'The New Hire', d:'Eager but green. Needs structure.'},
+  {k:'The Veteran', d:'Set in their ways. Resists new process and tools.'}
+];
+
+const TOPICS = {
+  floor: [
+    {t:'Sales 101', d:'How a sale moves from first contact to signed deal, who does what, the key terms.'},
+    {t:'Prospecting & Outreach', d:'Finding the right buyers, then reaching them by email, phone, voicemail, text and LinkedIn.'},
+    {t:'Discovery & Listening', d:'Asking good questions and hearing what the buyer really needs.'},
+    {t:'Qualifying the Deal', d:'Budget, decision-maker, need and timing. Is this real?'},
+    {t:'Demos & Presentations', d:'Showing value, not features.'},
+    {t:'Selling to Decision-Makers', d:'CEOs, CFOs, buying committees, and helping your inside champion sell for you.'},
+    {t:'Objection Gym', d:'Price, timing, "we already have someone," "send me info."'},
+    {t:'Negotiating & Closing', d:'Proposals, pricing talks, asking for the business, clear next steps.'}
+  ],
+  office: [
+    {t:'Building the Team', d:'Roles, hiring reps, the first 90 days.'},
+    {t:'Designing the Sales Process', d:'Stages, what counts as moving forward, handoffs.'},
+    {t:'Pipeline & Forecasting', d:'Coverage, conversion rates, predicting revenue.'},
+    {t:'Coaching Reps', d:'One-on-ones, reviewing calls, helping a struggling rep.'},
+    {t:'Goals, Quotas & Pay', d:'Setting targets and commission plans that motivate.'},
+    {t:'Sales & Marketing Working Together', d:'Lead handoff, follow-up speed, shared definitions.'},
+    {t:'Sales Tech & AI', d:'CRM, outreach tools, where AI helps.'},
+    {t:'Keeping & Growing Customers', d:'Renewals, upsells, referrals.'}
+  ]
+};
+
+const SETUP_QS = [
+  {id:'sell', label:'1. What do you sell?', opts:['Software & SaaS','Manufacturing & Industrial','Supply Chain & Logistics','Professional Services','Healthcare & Medical','Financial Services & Insurance','Local & Home Services','Consumer Products & Services'], ex:'Example: commercial roofing, HR consulting, a fitness app', req:true},
+  {id:'size', label:'2. Who are you selling to? Company size', opts:['Small business','Mid-size','Enterprise','Consumers / households'], ex:'Example: franchise owners, school districts', req:true},
+  {id:'title', label:'Buyer title', opts:['Owner','C-suite (CEO, CFO, COO)','VP / Director','Manager','Procurement / Purchasing','End user','Consumer'], ex:'Example: IT Director, practice manager, homeowner', req:true},
+  {id:'industry', label:"Buyer's industry", opts:['Technology','Manufacturing','Healthcare','Financial Services','Retail','Construction','Real Estate','Education','Government','Nonprofit','Hospitality','Logistics'], ex:'Example: dental offices, auto dealerships', req:false},
+  {id:'cycle', label:'Deal size and sales cycle', opts:['Quick (days)','Medium (weeks)','Long (months)'], ex:'Example: $50K deals, about 6 months', req:false},
+  {id:'team', label:'Team size', opts:['Just me','2–5 reps','6–20 reps','20+ reps'], ex:'Example: 3 reps plus me selling part-time', req:false, office:true}
+];
+
+/* ----- Glossary (plain English) ----- */
+const GLOSSARY = {
+  seller: [
+    ['Prospect','A person or company that could become a customer but hasn\'t bought yet.','The owner of a 20-person dental practice you\'re hoping to reach.'],
+    ['Lead','Someone who has shown interest or fits your target, and is worth following up with.','A visitor who downloaded your price guide.'],
+    ['Pipeline','All the deals you\'re working on right now, organized by how close they are to closing.','Ten deals: four in discovery, three in proposal, three in negotiation.'],
+    ['Sales Funnel','The path buyers take from first hearing about you to buying. Many enter at the top; fewer come out the bottom.','1,000 ad clicks become 100 leads, 20 meetings and 5 customers.'],
+    ['Discovery','The early conversation where you ask questions to understand the buyer\'s situation and needs.','"Walk me through how you handle scheduling today."'],
+    ['Pain Point','A specific problem or frustration the buyer wants solved.','"Our invoices go out two weeks late every month."'],
+    ['Value Proposition','A clear statement of the result the buyer gets from you and why it matters to them.','"We cut your month-end close from ten days to three."'],
+    ['Qualifying','Checking whether a prospect is a real opportunity: need, budget, authority and timing.','Finding out they have budget but can\'t start until next year.'],
+    ['Decision-Maker','The person who can say yes and sign off on the purchase.','The CFO who approves anything over $25,000.'],
+    ['Influencer','Someone who shapes the decision but doesn\'t make the final call.','The IT manager who tests the software and recommends it.'],
+    ['Champion','A person inside the buyer\'s company who wants your solution and sells it internally for you.','The operations manager who sets up the meeting with her boss.'],
+    ['Gatekeeper','Someone who controls access to the decision-maker.','An executive assistant who screens calls.'],
+    ['Objection','A concern or pushback the buyer raises before deciding.','"It\'s too expensive" or "Now isn\'t a good time."'],
+    ['Follow-Up','Getting back in touch after a conversation to keep the deal moving.','A recap email the same day with the agreed next step.'],
+    ['Cadence','A planned series of touches (emails, calls, texts, LinkedIn) spread over days or weeks.','Eight touches over three weeks to a new prospect list.'],
+    ['Cold Outreach','Contacting someone who doesn\'t know you and hasn\'t asked to hear from you.','A first email to a VP you found on LinkedIn.'],
+    ['Warm Lead','A prospect who already knows you, was referred, or has engaged with you.','Someone who attended your webinar and asked a question.'],
+    ['Demo','Showing the buyer how your product or service works for their situation.','A 20-minute screen share built around their top two problems.'],
+    ['Proposal','A written offer with what you\'ll deliver, the price and the terms.','A three-page proposal with two pricing options.'],
+    ['Close','Getting the buyer\'s agreement to move forward and sign.','"Shall we start onboarding the first week of March?"'],
+    ['Next Step','A specific, agreed action with a date that keeps the deal moving.','"Tuesday at 2 pm with your CFO to review pricing."'],
+    ['Upsell','Selling an existing customer a bigger or better version of what they have.','Moving a customer from the Basic plan to Pro.'],
+    ['Cross-Sell','Selling an existing customer a related product or service.','Adding maintenance plans to an equipment sale.'],
+    ['Referral','A new prospect introduced by a happy customer or contact.','A customer introducing you to a friend who runs a similar business.']
+  ],
+  manager: [
+    ['Quota','The sales target a rep or team is expected to hit in a set time.','$300,000 in new business per quarter.'],
+    ['Win Rate','The share of deals you win out of the deals that reached a decision.','Win 12 of 40 decided deals = a 30% win rate.'],
+    ['Conversion Rate','The percentage of people who move from one stage to the next.','50 meetings turn into 15 proposals = 30% conversion.'],
+    ['Average Deal Size','The typical dollar value of a closed deal.','$240,000 from 12 deals = $20,000 average.'],
+    ['Sales Cycle','How long it usually takes from first contact to a signed deal.','About 90 days for a mid-size software deal.'],
+    ['Forecast','A prediction of how much revenue will close in a period.','"We expect $450,000 this quarter, give or take 10%."'],
+    ['Pipeline Coverage','How much pipeline you have compared with your target. More coverage means more cushion.','$900,000 in pipeline for a $300,000 target = 3x coverage.'],
+    ['CRM','Customer Relationship Management software. The system where contacts, deals and activity are tracked.','Logging every call and moving deals through stages.'],
+    ['Deal Stage','A step in your sales process that shows where a deal stands.','Discovery, Proposal, Negotiation, Closed Won.'],
+    ['MQL','Marketing Qualified Lead. A lead marketing believes is worth passing to sales.','Someone who downloaded two guides and visited the pricing page.'],
+    ['SQL','Sales Qualified Lead. A lead sales has checked and agreed to actively pursue.','An MQL who confirmed budget and a timeline on a call.'],
+    ['Lead Scoring','Giving leads points for fit and activity so the team knows who to call first.','+10 for the right title, +20 for visiting the pricing page.'],
+    ['SDR','Sales Development Rep. Finds and qualifies new prospects, then books meetings for closers.','An SDR books four meetings a week for the team.'],
+    ['AE','Account Executive. Runs the sales process and closes the deal.','The AE leads the demo, proposal and negotiation.'],
+    ['Account Manager','Looks after existing customers: renewals, upsells and keeping them happy.','Quarterly check-ins with the top 30 accounts.'],
+    ['Sales Ops','The team or person who runs the sales process, data, tools and reporting.','Cleaning up the CRM and building the forecast report.'],
+    ['Ramp Time','How long it takes a new rep to reach full productivity.','New reps usually hit full quota around month five.'],
+    ['Commission','Pay a rep earns based on what they sell.','10% of first-year contract value.'],
+    ['Territory','The group of accounts, regions or industries a rep is responsible for.','All healthcare accounts in the Southeast.'],
+    ['Churn','Customers who stop buying or cancel in a period.','Losing 3 of 100 customers this quarter = 3% churn.'],
+    ['Customer Lifetime Value','The total revenue you expect from a customer over the whole relationship.','$500 a month for 4 years ≈ $24,000.'],
+    ['Customer Acquisition Cost','What you spend in sales and marketing to win one new customer.','$60,000 spent to win 20 customers = $3,000 each.'],
+    ['Sales Playbook','The team\'s written guide: who to target, what to say, how each stage works.','Talk tracks, objection responses and email templates in one place.'],
+    ['Sales Enablement','Giving reps the training, content and tools they need to sell well.','A new battlecard and a 30-minute training on a competitor.']
+  ]
+};
+
+const CONCEPTS = [
+  {g:'How Selling Works', items:['The Sales Funnel','The Pipeline','The Sales Cycle','Inbound vs. Outbound']},
+  {g:'Ways to Sell', items:['Consultative Selling','Value-Based Selling','Solution Selling','Account-Based Selling','Transactional Selling','Relationship Selling']},
+  {g:'Buyers & Buying', items:['Buyer Personas','Buying Committees','Decision-Makers vs. Influencers','How Buyers Research Today']},
+  {g:'Leads & Qualifying', items:['What Counts as a Lead','MQL vs. SQL','Lead Scoring','Qualifying Checklists']},
+  {g:'Conversations', items:['Discovery','Active Listening','Open vs. Closed Questions','Handling Objections']},
+  {g:'Closing & Deals', items:['Proposals','Negotiation','Discounting','Contracts & Renewals']},
+  {g:'Sales Numbers', items:['Quota','Win Rate & Conversion Rate','Average Deal Size','CAC & Lifetime Value']},
+  {g:'Sales Roles & Tools', items:['SDR vs. AE vs. Account Manager','Sales Ops & the CRM','Sales Engagement Tools','AI in Sales']}
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const S = {
+  area:null, setup:{}, seats:{}, voiceOn:true, speed:1, paused:false,
+  history:[], lastAction:null, topic:null,
+  practice:null, practiceMsgs:[], practicePartner:null,
+  summary:'', sumQA:[], lesson:null, lessonQA:[], askTarget:'room'
+};
+let PLAY_ID = 0;          // cancels stale playback
+let currentAudio = null;  // active audio element
+let pendingTurns = [];    // turns not yet shown (for Stop)
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>el.style.display='none',2200);}
+function show(id, on=true){$(id).classList.toggle('hidden', !on);}
+function scrollEnd(el){el.scrollTop = el.scrollHeight;}
+
+function md(text){
+  const lines = esc(text||'').split(/\r?\n/);
+  let html='', list=null;
+  const close = () => { if(list){ html += `</${list}>`; list=null; } };
+  const inline = s => s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g,'$1<i>$2</i>');
+  for(const raw of lines){
+    const l = raw.trim();
+    if(!l){ close(); continue; }
+    let m;
+    if((m = l.match(/^#{1,2}\s+(.*)/)) && !l.startsWith('###')){ close(); html += `<h3>${inline(m[1])}</h3>`; continue; }
+    if((m = l.match(/^#{3,6}\s+(.*)/))){ close(); html += `<h4>${inline(m[1])}</h4>`; continue; }
+    if((m = l.match(/^[-*•]\s+(.*)/))){ if(list!=='ul'){close(); html+='<ul>'; list='ul';} html += `<li>${inline(m[1])}</li>`; continue; }
+    if((m = l.match(/^\d+[.)]\s+(.*)/))){ if(list!=='ol'){close(); html+='<ol>'; list='ol';} html += `<li>${inline(m[1])}</li>`; continue; }
+    close(); html += `<p>${inline(l)}</p>`;
+  }
+  close();
+  return html;
+}
+
+function parseJSON(t){
+  const s = t.indexOf('{'), e = t.lastIndexOf('}');
+  if(s<0||e<0) throw new Error('No JSON');
+  return JSON.parse(t.slice(s, e+1));
+}
+
+async function ai(system, messages, max=2500){
+  const r = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({system, messages, max_tokens:max})});
+  let j = {};
+  try { j = await r.json(); } catch(e){}
+  if(!r.ok) throw new Error(j.error || 'The team had trouble answering. Please try again.');
+  return j.text || '';
+}
+
+/* Avatar: image with initials fallback */
+function avatarHTML(img, label, color){
+  const initials = label.replace(/^(The|Mr\.)\s+/,'').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const svg = `<svg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'><rect width='100' height='100' fill='${color}' opacity='.25'/><circle cx='50' cy='38' r='18' fill='${color}' opacity='.7'/><path d='M18 92c4-20 18-30 32-30s28 10 32 30z' fill='${color}' opacity='.7'/><text x='50' y='45' font-size='16' text-anchor='middle' fill='#13161e' font-family='Arial' font-weight='bold'>${initials}</text></svg>`;
+  const fb = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg).replace(/'/g,'%27');
+  return `<img src="${IMG_BASE}${img}" alt="${esc(label)}" onerror="this.onerror=null;this.src='${fb}'">`;
+}
+
+/* Wall decor: generic charts, no labels, same in both rooms */
+function wallDecor(){
+  const c='#fbbf24', o='#f97316', t='#2dd4bf';
+  return [
+    `<svg viewBox="0 0 120 70"><rect x="1" y="1" width="118" height="68" rx="6" fill="none" stroke="${c}" stroke-width="2"/><polyline points="10,58 30,48 48,52 66,34 84,38 108,14" fill="none" stroke="${t}" stroke-width="4" stroke-linecap="round"/><polygon points="108,8 114,18 102,18" fill="${t}"/></svg>`,
+    `<svg viewBox="0 0 120 70"><rect x="1" y="1" width="118" height="68" rx="6" fill="none" stroke="${c}" stroke-width="2"/><rect x="14" y="40" width="14" height="22" fill="${o}"/><rect x="36" y="30" width="14" height="32" fill="${o}"/><rect x="58" y="34" width="14" height="28" fill="${o}"/><rect x="80" y="18" width="14" height="44" fill="${o}"/></svg>`,
+    `<svg viewBox="0 0 120 70"><rect x="1" y="1" width="118" height="68" rx="6" fill="none" stroke="${c}" stroke-width="2"/><polygon points="20,12 100,12 82,30 38,30" fill="${t}"/><polygon points="40,33 80,33 70,46 50,46" fill="${o}"/><polygon points="52,49 68,49 63,60 57,60" fill="${c}"/></svg>`,
+    `<svg viewBox="0 0 120 70"><rect x="1" y="1" width="118" height="68" rx="6" fill="none" stroke="${c}" stroke-width="2"/><circle cx="60" cy="35" r="24" fill="${o}"/><path d="M60 35 L60 11 A24 24 0 0 1 82 44 Z" fill="${t}"/><path d="M60 35 L82 44 A24 24 0 0 1 48 56 Z" fill="${c}"/></svg>`,
+    `<svg viewBox="0 0 120 70"><rect x="1" y="1" width="118" height="68" rx="6" fill="none" stroke="${c}" stroke-width="2"/><polygon points="34,14 48,32 40,32 40,58 28,58 28,32 20,32" fill="#22c55e"/><polygon points="86,58 100,40 92,40 92,14 80,14 80,40 72,40" fill="#ef4444"/></svg>`,
+    `<svg viewBox="0 0 120 70"><rect x="1" y="1" width="118" height="68" rx="6" fill="none" stroke="${c}" stroke-width="2"/><polyline points="10,52 26,44 42,46 58,30 74,32 90,20 110,16" fill="none" stroke="${o}" stroke-width="3"/><polyline points="10,60 26,56 42,52 58,48 74,42 90,36 110,30" fill="none" stroke="${t}" stroke-width="3" stroke-dasharray="5 4"/></svg>`
+  ].join('');
+}
+
+/* =========================================================
+   INPUT BOX: mic stays on until Send, Erase (tap a word), Clear
+   No sample text inside boxes; example sits below.
+   ========================================================= */
+let activeMic = null;
+function inputBox(container, {rows=3, single=false, ex='', onEnter=null}={}){
+  const wrap = document.createElement('div'); wrap.className='ib';
+  const field = single ? document.createElement('input') : document.createElement('textarea');
+  if(single) field.type='text'; else field.rows = rows;
+  const erase = document.createElement('div'); erase.className='erasebox hidden';
+  const tools = document.createElement('div'); tools.className='tools';
+  const micB = document.createElement('button'); micB.type='button'; micB.textContent='🎤 Mic';
+  const erB = document.createElement('button'); erB.type='button'; erB.textContent='Erase';
+  const clB = document.createElement('button'); clB.type='button'; clB.textContent='Clear';
+  tools.append(micB, erB, clB);
+  wrap.append(field, erase, tools);
+  if(ex){ const e=document.createElement('div'); e.className='ex'; e.textContent=ex; wrap.append(e); }
+  container.innerHTML=''; container.append(wrap);
+
+  const api = {
+    field,
+    get:()=>field.value.trim(),
+    set:v=>{field.value=v;},
+    clear:()=>{field.value='';},
+    stopMic:()=>{ if(rec){ live=false; try{rec.stop();}catch(e){} rec=null; micB.classList.remove('live'); micB.textContent='🎤 Mic'; if(activeMic===api) activeMic=null; } }
+  };
+
+  // Mic
+  let rec=null, live=false;
+  micB.onclick = () => {
+    if(rec){ api.stopMic(); return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){ toast('Voice typing works in Chrome, Edge and Safari'); return; }
+    if(activeMic && activeMic!==api) activeMic.stopMic();
+    rec = new SR(); rec.continuous = true; rec.interimResults = false; rec.lang='en-US'; live=true; activeMic=api;
+    rec.onresult = ev => { for(let i=ev.resultIndex;i<ev.results.length;i++){ if(ev.results[i].isFinal){ const t=ev.results[i][0].transcript.trim(); field.value = (field.value ? field.value.replace(/\s+$/,'')+' ' : '') + t; } } };
+    rec.onend = () => { if(live && rec){ try{rec.start();}catch(e){} } };   // stays on through pauses
+    rec.onerror = e => { if(e.error==='not-allowed'){ toast('Allow the microphone to use voice'); api.stopMic(); } };
+    try{ rec.start(); micB.classList.add('live'); micB.textContent='● Listening (tap to stop)'; }catch(e){ api.stopMic(); }
+  };
+
+  // Erase: tap a word to remove it
+  erB.onclick = () => {
+    if(!erase.classList.contains('hidden')){ erase.classList.add('hidden'); field.classList.remove('hidden'); erB.textContent='Erase'; return; }
+    const words = field.value.split(/\s+/).filter(Boolean);
+    if(!words.length){ toast('Nothing to erase yet'); return; }
+    const render = () => {
+      const ws = field.value.split(/\s+/).filter(Boolean);
+      erase.innerHTML = ws.map((w,i)=>`<span data-i="${i}">${esc(w)}</span>`).join(' ') || '<span class="muted">All clear</span>';
+    };
+    render();
+    erase.onclick = ev => { const s=ev.target.closest('span[data-i]'); if(!s) return; const ws=field.value.split(/\s+/).filter(Boolean); ws.splice(+s.dataset.i,1); field.value=ws.join(' '); render(); };
+    erase.classList.remove('hidden'); field.classList.add('hidden'); erB.textContent='Done Erasing';
+  };
+  clB.onclick = () => { field.value=''; erase.classList.add('hidden'); field.classList.remove('hidden'); erB.textContent='Erase'; field.focus(); };
+
+  if(onEnter){
+    field.addEventListener('keydown', e => { if(e.key==='Enter' && (single || (!e.shiftKey && rows<=2))){ e.preventDefault(); onEnter(); } });
+  }
+  return api;
+}
+
+/* =========================================================
+   VOICE PLAYBACK (ElevenLabs via /api/tts, browser voice fallback)
+   ========================================================= */
+async function fetchTTS(text, voice){
+  try{
+    const r = await fetch('/api/tts', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:text.replace(/\*\*/g,''), voiceId:voice})});
+    if(!r.ok) return null;
+    const b = await r.blob();
+    return URL.createObjectURL(b);
+  }catch(e){ return null; }
+}
+function browserSpeak(text, pid){
+  return new Promise(res => {
+    if(!('speechSynthesis' in window)){ res(); return; }
+    const u = new SpeechSynthesisUtterance(text.replace(/\*\*/g,''));
+    u.rate = S.speed; u.onend = res; u.onerror = res;
+    speechSynthesis.speak(u);
+    const iv = setInterval(()=>{ if(pid!==PLAY_ID){ speechSynthesis.cancel(); clearInterval(iv); res(); } }, 250);
+    u.addEventListener('end', ()=>clearInterval(iv));
+  });
+}
+function playUrl(url, pid){
+  return new Promise(res => {
+    const a = new Audio(url); currentAudio = a; a.playbackRate = S.speed;
+    a.onended = () => { currentAudio=null; res(); };
+    a.onerror = () => { currentAudio=null; res(); };
+    a.play().catch(()=>{ currentAudio=null; res(); });
+    const iv = setInterval(()=>{ if(pid!==PLAY_ID){ a.pause(); clearInterval(iv); currentAudio=null; res(); } }, 200);
+    a.addEventListener('ended', ()=>clearInterval(iv));
+  });
+}
+async function waitIfPaused(pid){ while(S.paused && pid===PLAY_ID) await sleep(200); }
+
+/* Plays a list of turns: [{speaker, text}] into a transcript element */
+async function playTurns(turns, box, resolver){
+  const pid = ++PLAY_ID;
+  pendingTurns = turns.map(t=>({t, box, resolver}));
+  let nextAudio = null;
+  const voiceFor = t => resolver(t.speaker).voice;
+  if(S.voiceOn && turns[0]) nextAudio = fetchTTS(turns[0].text, voiceFor(turns[0]));
+  for(let i=0;i<turns.length;i++){
+    if(pid!==PLAY_ID) return;
+    await waitIfPaused(pid);
+    if(pid!==PLAY_ID) return;
+    const t = turns[i];
+    pendingTurns.shift();
+    addMsg(box, t.speaker, t.text, resolver);
+    highlightSeat(t.speaker);
+    if(S.voiceOn){
+      const urlP = nextAudio;
+      if(turns[i+1]) nextAudio = fetchTTS(turns[i+1].text, voiceFor(turns[i+1]));
+      const url = await urlP;
+      if(pid!==PLAY_ID) return;
+      if(url) await playUrl(url, pid); else await browserSpeak(t.text, pid);
+    } else {
+      const words = t.text.split(/\s+/).length;
+      const ms = Math.min(6000, Math.max(1500, words*170)) / S.speed;
+      const end = Date.now()+ms;
+      while(Date.now()<end && pid===PLAY_ID){ await waitIfPaused(pid); await sleep(150); }
+    }
+  }
+  if(pid===PLAY_ID){ highlightSeat(null); pendingTurns=[]; }
+}
+
+function stopAll(revealRest=true){
+  PLAY_ID++;
+  if(currentAudio){ try{currentAudio.pause();}catch(e){} currentAudio=null; }
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  if(revealRest && pendingTurns.length){ pendingTurns.forEach(p=>addMsg(p.box, p.t.speaker, p.t.text, p.resolver)); }
+  pendingTurns=[];
+  S.paused=false; $('cPause').textContent='Pause';
+  highlightSeat(null);
+}
+
+/* =========================================================
+   GLOSSARY TERM LINKING (tap a bolded term for its definition)
+   ========================================================= */
+const GLOSS_ALL = [...GLOSSARY.seller, ...GLOSSARY.manager];
+const GLOSS_TERMS = GLOSS_ALL.map(g=>g[0]).sort((a,b)=>b.length-a.length);
+function linkTerms(el){
+  const used = new Set();
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {acceptNode:n=> n.parentElement.closest('.gl,button,a,.who') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+  for(const node of nodes){
+    let text = node.nodeValue, best=null;
+    for(const term of GLOSS_TERMS){
+      if(used.has(term)) continue;
+      const re = new RegExp('\\b'+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'s?\\b','i');
+      const m = text.match(re);
+      if(m && (!best || m.index<best.index)) best={index:m.index, len:m[0].length, term};
+    }
+    if(!best) continue;
+    used.add(best.term);
+    const before = document.createTextNode(text.slice(0,best.index));
+    const span = document.createElement('span'); span.className='gl'; span.dataset.term=best.term; span.textContent=text.substr(best.index,best.len);
+    const after = document.createTextNode(text.slice(best.index+best.len));
+    node.replaceWith(before, span, after);
+  }
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('.gl');
+  const pop = $('pop');
+  if(g){
+    const item = GLOSS_ALL.find(x=>x[0]===g.dataset.term);
+    if(!item) return;
+    pop.innerHTML = `<div class="pt">${esc(item[0])}</div><div>${esc(item[1])}</div><div class="muted small" style="margin-top:4px">Example: ${esc(item[2])}</div>`;
+    const r = g.getBoundingClientRect();
+    pop.style.left = Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - 340) + 'px';
+    pop.style.top = (window.scrollY + r.bottom + 6) + 'px';
+    pop.classList.remove('hidden');
+    e.stopPropagation(); return;
+  }
+  if(!e.target.closest('#pop')) pop.classList.add('hidden');
+});
+
+/* =========================================================
+   CAST / SEATS
+   ========================================================= */
+function castFor(area){ return CAST[area]; }
+function seatState(key, def){ if(!S.seats[key]) S.seats[key] = {g:def.g, p:def.p}; return S.seats[key]; }
+function resolver(area){
+  return key => {
+    if(key==='paul') return {name:'Mr. Paul', img:PAUL.img, voice:PAUL.voice, color:PAUL.color};
+    if(key==='user') return {name:'You', img:null, voice:null, color:'#2dd4bf'};
+    if(key==='partner'){ const p=PARTNER[area], g=S.practice?.g||'m'; return {name:(S.practice?.label||p.role), img:p.img[g], voice:p.voice[g], color:p.color}; }
+    if(key==='hint'){ const c=castFor(area)[0], st=seatState(c.key,c); return {name:c.role+' (hint)', img:c.img[st.g], voice:c.voice[st.g], color:c.color}; }
+    const c = castFor(area).find(x=>x.key===key) || castFor(area)[0];
+    const st = seatState(c.key, c);
+    return {name:c.role, img:c.img[st.g], voice:c.voice[st.g], color:c.color};
+  };
+}
+function renderSeats(){
+  const area=S.area, row=$('seatsRow');
+  const chair = `<div class="seat chair" data-seat="paul"><div class="av">${avatarHTML(PAUL.img,'Mr. Paul',PAUL.color)}</div><div class="nm">Mr. Paul</div><div class="pr">Chair</div></div>`;
+  row.innerHTML = chair + castFor(area).map(c=>{
+    const st=seatState(c.key,c);
+    return `<div class="seat" data-seat="${c.key}"><div class="av">${avatarHTML(c.img[st.g],c.role,c.color)}</div><div class="nm">${c.role}</div><div class="pr">${st.p}</div></div>`;
+  }).join('');
+}
+function highlightSeat(key){ document.querySelectorAll('.seat').forEach(s=>s.classList.toggle('talk', s.dataset.seat===key)); }
+function renderTeamPanel(){
+  const p=$('teamPanel');
+  p.innerHTML = `<h3>Team Settings</h3><p class="small muted" style="margin-top:0">Choose each person's personality, and a man or woman for look and voice.</p>` +
+    castFor(S.area).map(c=>{
+      const st=seatState(c.key,c);
+      return `<div class="q"><div class="ql">${c.role} <span class="muted small">(${c.blurb})</span></div>
+        <div class="chips">${Object.keys(PERSONALITIES).map(k=>`<button class="chip ${st.p===k?'sel':''}" data-tp="${c.key}" data-v="${k}">${k}</button>`).join('')}
+        <span style="width:12px"></span>
+        <button class="chip ${st.g==='m'?'sel':''}" data-tg="${c.key}" data-v="m">Man</button>
+        <button class="chip ${st.g==='f'?'sel':''}" data-tg="${c.key}" data-v="f">Woman</button></div></div>`;
+    }).join('') + `<div class="small muted">Personalities: <b>Steady</b> = calm and step by step. <b>Bold</b> = direct, pushes you. <b>By the Numbers</b> = metrics and math. <b>Big Picture</b> = strategy and why it matters.</div>`;
+  p.onclick = e => {
+    const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.tp){ S.seats[b.dataset.tp].p=b.dataset.v; }
+    if(b.dataset.tg){ S.seats[b.dataset.tg].g=b.dataset.v; }
+    renderTeamPanel(); renderSeats();
+  };
+}
+
+/* =========================================================
+   TRANSCRIPT MESSAGES
+   ========================================================= */
+function addMsg(box, speaker, text, res){
+  const who = res(speaker);
+  const m = document.createElement('div');
+  m.className = 'msg' + (speaker==='user'?' user':'') + (speaker==='sys'?' sys':'');
+  const av = who.img ? avatarHTML(who.img, who.name, who.color) : `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="${who.color}" opacity=".35"/><text x="50" y="60" font-size="34" text-anchor="middle" fill="#fff" font-family="Arial">You</text></svg>`;
+  m.innerHTML = `<div class="mav">${av}</div><div class="bub"><div class="who" style="color:${who.color}">${esc(who.name)}</div>${md(text)}</div>`;
+  box.append(m);
+  linkTerms(m.querySelector('.bub'));
+  if(box===$('transcript')) S.history.push({speaker:who.name, text});
+  scrollEnd(box);
+  return m;
+}
+function thinking(box, label='The team is talking it over'){
+  const d=document.createElement('div'); d.className='thinking'; d.textContent=label; box.append(d); scrollEnd(box); return d;
+}
+
+/* =========================================================
+   PROMPTS
+   ========================================================= */
+function setupText(){
+  const s=S.setup;
+  const parts=[];
+  if(s.sell) parts.push(`What the user sells: ${s.sell}`);
+  if(s.size) parts.push(`Target company size: ${s.size}`);
+  if(s.title) parts.push(`Typical buyer title: ${s.title}`);
+  if(s.industry) parts.push(`Buyer's industry: ${s.industry}`);
+  if(s.cycle) parts.push(`Deal size / sales cycle: ${s.cycle}`);
+  if(S.area==='office' && s.team) parts.push(`Sales team size: ${s.team}`);
+  return parts.length ? parts.join('\n') : 'No setup given. Keep examples general and cover several kinds of businesses.';
+}
+const RULES = `You are part of "The Sales Meeting," a Learn...Wow! learning experience that teaches people how to sell and how to lead sales teams in any kind of business.
+Rules:
+- Teach in plain English, in layman's terms. When a sales term first appears, define it simply in the same sentence.
+- Bold key sales terms and keywords with **double asterisks**.
+- Be practical and specific to the user's setup: real-sounding example lines, questions to ask, and steps to take.
+- Teach ethical, honest selling. Never teach pressure tactics, deception or manipulation.
+- Don't invent statistics. If you mention a benchmark, call it a rough rule of thumb.
+- Don't name real companies as examples unless the user does. Keep examples national, not local.
+- This is education. Teach how to do things, and keep any sample emails or scripts short and illustrative.`;
+
+function castDesc(){
+  return castFor(S.area).map(c=>{ const st=seatState(c.key,c); return `- "${c.key}" = ${c.role}: ${c.blurb} Personality: ${st.p} (${PERSONALITIES[st.p]}).`; }).join('\n');
+}
+function meetingSystem(){
+  return `${RULES}
+
+ROOM: ${S.area==='floor' ? 'The Sales Floor (for anyone who sells)' : "The Manager's Office (for business owners and sales leaders)"}
+CAST (use these speaker keys exactly):
+- "paul" = Mr. Paul, the chair. Warm and encouraging. Opens briefly, keeps things moving, wraps up. He is not a salesperson; he helps sales teams work better.
+${castDesc()}
+Each person speaks from their own role and personality. They build on, add to and sometimes politely disagree with each other.
+
+USER SETUP:
+${setupText()}
+
+OUTPUT: Return ONLY valid JSON, no other text:
+{"turns":[{"speaker":"paul","text":"..."}], "clarify":""}
+"clarify" holds one short question for the user ONLY if the setup or question is too unclear to give a correct answer; otherwise "".`;
+}
+
+/* =========================================================
+   SETUP SCREEN
+   ========================================================= */
+const otherBoxes = {};
+function renderSetup(){
+  const box=$('setupQs'); box.innerHTML='';
+  SETUP_QS.forEach(q=>{
+    if(q.office && S.area!=='office') return;
+    const d=document.createElement('div'); d.className='q';
+    const cur=S.setup[q.id];
+    const isOther = cur && !q.opts.includes(cur);
+    d.innerHTML = `<div class="ql">${q.label}${q.req?'':' <span class="muted small">(optional)</span>'}</div>
+      <div class="chips">${q.opts.map(o=>`<button class="chip ${cur===o?'sel':''}" data-q="${q.id}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}
+      <button class="chip ${isOther?'sel':''}" data-q="${q.id}" data-v="__other">Other</button></div>
+      <div class="other ${isOther?'':'hidden'}" id="other_${q.id}"></div>`;
+    box.append(d);
+    otherBoxes[q.id] = inputBox(d.querySelector('#other_'+q.id), {single:true, ex:q.ex});
+    if(isOther) otherBoxes[q.id].set(cur);
+  });
+  box.onclick = e => {
+    const b=e.target.closest('.chip'); if(!b) return;
+    const id=b.dataset.q, v=b.dataset.v;
+    b.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+    b.classList.add('sel');
+    const oth=$('other_'+id);
+    if(v==='__other'){ oth.classList.remove('hidden'); S.setup[id]='__other'; otherBoxes[id].field.focus(); }
+    else { oth.classList.add('hidden'); S.setup[id]=v; }
+  };
+}
+function readSetup(){
+  for(const q of SETUP_QS){
+    if(S.setup[q.id]==='__other' || (S.setup[q.id] && otherBoxes[q.id] && !q.opts.includes(S.setup[q.id]))){
+      const v = otherBoxes[q.id] ? otherBoxes[q.id].get() : '';
+      if(v) S.setup[q.id]=v; else delete S.setup[q.id];
+    }
+  }
+  const missing = SETUP_QS.filter(q=>q.req && !S.setup[q.id]).map(q=>q.id==='sell'?'what you sell':q.id==='size'?'company size':'buyer title');
+  return missing;
+}
+function setupBarHTML(){
+  const s=S.setup;
+  if(!s.sell) return `<span class="muted">No setup yet. Examples stay general.</span><button class="btn" id="chgSetup">Add Setup</button>`;
+  const bits=[`Selling: <b>${esc(s.sell)}</b>`, `To: <b>${esc(s.title||'')}</b>${s.size?` at <b>${esc(s.size)}</b>`:''}`];
+  if(s.industry) bits.push(`Industry: <b>${esc(s.industry)}</b>`);
+  if(s.cycle) bits.push(`Cycle: <b>${esc(s.cycle)}</b>`);
+  if(S.area==='office' && s.team) bits.push(`Team: <b>${esc(s.team)}</b>`);
+  return `<span>${bits.join(' &nbsp;·&nbsp; ')}</span><button class="btn" id="chgSetup">Change Setup</button>`;
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+let setupReturn = null;
+function goStart(){
+  stopAll(false);
+  ['scrSetup','scrRoom','scrEdu'].forEach(id=>show(id,false)); show('scrStart');
+  S.area=null; S.history=[]; S.topic=null; S.summary=''; S.practice=null;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function goSetup(area, ret){
+  S.area = area; setupReturn = ret || area;
+  ['scrStart','scrRoom','scrEdu'].forEach(id=>show(id,false)); show('scrSetup');
+  $('setupMsg').textContent='';
+  renderSetup();
+}
+function goRoom(){
+  ['scrStart','scrSetup','scrEdu'].forEach(id=>show(id,false)); show('scrRoom');
+  $('scrRoom').dataset.visited='1';
+  const area=S.area;
+  $('roomBox').className = 'room '+area;
+  $('roomName').textContent = area==='floor' ? 'The Sales Floor' : "The Manager's Office";
+  $('roomSub').textContent = area==='floor' ? 'For anyone who sells' : 'For owners and sales leaders';
+  $('wallDecor').innerHTML = wallDecor();
+  $('setupBar').innerHTML = setupBarHTML();
+  renderSeats(); show('teamPanel',false);
+  renderTopics();
+  showRoomPanel('topicPanel');
+}
+function goEdu(){
+  S.area='edu';
+  ['scrStart','scrSetup','scrRoom'].forEach(id=>show(id,false)); show('scrEdu');
+  $('eduBar').innerHTML = setupBarHTML();
+  renderGloss(); renderConcepts();
+}
+function showRoomPanel(id){
+  ['topicPanel','meetPanel','practiceSetup','practicePanel','sumPanel'].forEach(p=>show(p, p===id));
+}
+document.addEventListener('click', e=>{
+  if(e.target.id==='chgSetup'){ stopAll(); goSetup(S.area==='edu'?'edu':S.area, S.area); }
+});
+
+/* =========================================================
+   TOPICS + MEETING
+   ========================================================= */
+function renderTopics(){
+  $('topicGrid').innerHTML = TOPICS[S.area].map((t,i)=>`<button class="topic" data-ti="${i}"><div class="n">TOPIC ${i+1}</div><div class="t">${esc(t.t)}</div><div class="d">${esc(t.d)}</div></button>`).join('');
+}
+let ownBox, reviewBox, askBox, ppBox, sumAskBox, glossSearch, termAsk, lessonAsk;
+
+async function startMeeting(topicTitle, request, title){
+  stopAll(false);
+  S.topic = topicTitle; S.history=[]; S.summary=''; S.lastAction = {type:'meeting', topicTitle, request, title};
+  $('meetTitle').textContent = title || topicTitle;
+  $('transcript').innerHTML='';
+  showRoomPanel('meetPanel');
+  renderAskTo();
+  const box=$('transcript');
+  const th = thinking(box, 'The team is getting ready');
+  try{
+    const txt = await ai(meetingSystem(), [{role:'user', content: request}], 4000);
+    th.remove();
+    const j = parseJSON(txt);
+    await playTurns(j.turns||[], box, resolver(S.area));
+    if(j.clarify) showClarify(j.clarify);
+  }catch(err){ th.remove(); addMsg(box,'sys',err.message,()=>({name:'Notice',color:'#fbbf24'})); }
+}
+function meetingRequest(topic){
+  return `TOPIC: ${topic.t} (${topic.d})
+Run the meeting for this user's setup. Mr. Paul opens in 1–2 sentences. Then the team teaches the topic in about 12–14 turns total, each 2–5 sentences, passing naturally between people. Include: what it is and why it matters, how to do it step by step, a concrete example tailored to the setup (sample lines or questions), common mistakes, and one quick tip to try this week. Mr. Paul closes by inviting the user to ask a question, go deeper, or hit Practice It.`;
+}
+function showClarify(q){
+  const box=$('transcript');
+  addMsg(box,'paul',`**Quick question for you:** ${q}\n\nAnswer in the box below and hit Ask a Question.`, resolver(S.area));
+}
+function transcriptText(maxChars=9000){
+  const t = S.history.map(h=>`${h.speaker}: ${h.text}`).join('\n\n');
+  return t.length>maxChars ? '...'+t.slice(-maxChars) : t;
+}
+function renderAskTo(){
+  const opts=[['room','The whole room'],['paul','Mr. Paul'],...castFor(S.area).map(c=>[c.key,c.role])];
+  $('askTo').innerHTML = '<span class="small muted" style="align-self:center">Ask:</span>' + opts.map(([k,l])=>`<button class="chip ${S.askTarget===k?'sel':''}" data-ask="${k}">${esc(l)}</button>`).join('');
+}
+$('askTo').onclick = e => { const b=e.target.closest('[data-ask]'); if(!b) return; S.askTarget=b.dataset.ask; renderAskTo(); };
+
+async function followUp(kind){
+  const text = askBox.get();
+  if(!text){ toast('Type or speak your question first'); return; }
+  askBox.stopMic(); askBox.clear();
+  stopAll(true);
+  const box=$('transcript');
+  addMsg(box,'user',text,resolver(S.area));
+  let target='';
+  if(S.askTarget==='room') target='Let 2–4 team members respond, building on each other.';
+  else target=`Only "${S.askTarget}" answers (1–2 turns), unless Mr. Paul briefly hands off.`;
+  const instr = kind==='interrupt'
+    ? `The user INTERRUPTED the meeting with this comment: "${text}". React to it directly and adjust the discussion. ${target} 2–5 turns.`
+    : `The user asked: "${text}". ${target} Answer clearly for their setup. If you need one detail to answer correctly, ask it in "clarify". 2–5 turns.`;
+  S.lastAction = {type:'follow', kind, text};
+  const th=thinking(box);
+  try{
+    const txt = await ai(meetingSystem(), [{role:'user', content:`MEETING TOPIC: ${S.topic}\n\nTRANSCRIPT SO FAR:\n${transcriptText()}\n\n${instr}`}], 2500);
+    th.remove();
+    const j=parseJSON(txt);
+    await playTurns(j.turns||[], box, resolver(S.area));
+    if(j.clarify) showClarify(j.clarify);
+  }catch(err){ th.remove(); toast(err.message); }
+}
+async function goDeeper(){
+  stopAll(true);
+  const box=$('transcript'); const th=thinking(box);
+  try{
+    const txt = await ai(meetingSystem(), [{role:'user', content:`MEETING TOPIC: ${S.topic}\n\nTRANSCRIPT SO FAR:\n${transcriptText()}\n\nGo deeper: the team adds the next level on this topic for the user's setup. Cover advanced points, a second example, and a mini-script or checklist. 6–8 turns. Don't repeat what was said.`}], 3000);
+    th.remove();
+    const j=parseJSON(txt);
+    await playTurns(j.turns||[], box, resolver(S.area));
+  }catch(err){ th.remove(); toast(err.message); }
+}
+
+/* =========================================================
+   PRACTICE IT
+   ========================================================= */
+let psChoice=null, psDiff='Medium', psG='m';
+function openPracticeSetup(){
+  stopAll(true);
+  const floor = S.area==='floor';
+  $('psTitle').textContent = floor ? 'Practice It: pick your buyer' : 'Practice It: pick the rep you\'ll coach';
+  $('psSub').textContent = floor
+    ? `You'll be selling to a ${S.setup.title||'buyer'}${S.setup.size?' at a '+S.setup.size+' company':''}. The scenario follows the topic: ${S.topic||'a sales conversation'}.`
+    : `You're the manager. The AI plays a rep on your team, and the scenario follows the topic: ${S.topic||'a coaching conversation'}.`;
+  const list = floor ? BUYERS : REPS;
+  psChoice = psChoice && list.find(x=>x.k===psChoice) ? psChoice : list[0].k;
+  $('psGrid').innerHTML = `<div class="${floor?'grid6':'grid4'}">${list.map(x=>`<button class="pick ${psChoice===x.k?'sel':''}" data-pk="${esc(x.k)}"><div class="t">${esc(x.k)}</div><div class="d">${esc(x.d)}</div></button>`).join('')}</div>`;
+  $('psDiff').innerHTML = ['Easy','Medium','Tough'].map(d=>`<button class="chip ${psDiff===d?'sel':''}" data-d="${d}">${d}</button>`).join('');
+  $('psGender').innerHTML = `<button class="chip ${psG==='m'?'sel':''}" data-g="m">Man</button><button class="chip ${psG==='f'?'sel':''}" data-g="f">Woman</button>`;
+  showRoomPanel('practiceSetup');
+}
+$('psGrid').onclick = e=>{const b=e.target.closest('[data-pk]'); if(!b) return; psChoice=b.dataset.pk; openPracticeSetup();};
+$('psDiff').onclick = e=>{const b=e.target.closest('[data-d]'); if(!b) return; psDiff=b.dataset.d; openPracticeSetup();};
+$('psGender').onclick = e=>{const b=e.target.closest('[data-g]'); if(!b) return; psG=b.dataset.g; openPracticeSetup();};
+
+function practiceSystem(){
+  const floor = S.area==='floor';
+  const p = S.practice;
+  if(floor){
+    const b = BUYERS.find(x=>x.k===p.type);
+    return `You are role-playing a BUYER in a sales practice session. The user is the salesperson.
+Buyer: ${S.setup.title||'a decision-maker'} at a ${S.setup.size||'mid-size'} ${S.setup.industry||''} organization. The user sells: ${S.setup.sell||'a business product or service'}. Deal/cycle: ${S.setup.cycle||'typical'}.
+Personality: ${b.k} — ${b.d}
+Difficulty: ${p.diff}. Easy = fairly open and gives information when asked. Medium = realistic, raises a couple of objections, makes the seller earn the next step. Tough = busy, guarded, several objections, short answers until the seller earns trust.
+Scenario focus: ${S.topic||'a first sales conversation'}. Shape the conversation around this (for example, objections for Objection Gym, a cold call for Prospecting, price talks for Negotiating).
+Stay fully in character. Speak naturally, 1–4 sentences per reply, no stage directions, no coaching, no lists. Don't agree too easily. Give details when the seller asks good questions. Invent realistic but generic company details. Never use real company names.`;
+  }
+  const r = REPS.find(x=>x.k===p.type);
+  return `You are role-playing a SALES REP in a coaching practice session. The user is your sales manager.
+Rep type: ${r.k} — ${r.d}
+Company sells: ${S.setup.sell||'a business product or service'} to ${S.setup.title||'buyers'} at ${S.setup.size||'mid-size'} companies. Team size: ${S.setup.team||'small team'}.
+Difficulty: ${p.diff}. Easy = open to coaching. Medium = some pushback and excuses. Tough = defensive or resistant until the manager listens well and sets clear expectations.
+Scenario focus: ${S.topic||'a one-on-one coaching conversation'}.
+Stay fully in character. Speak naturally, 1–4 sentences per reply, no stage directions, no lists. React realistically to how well the manager listens, asks questions and sets clear next steps. Invent realistic generic details (deal names, numbers).`;
+}
+async function startPractice(){
+  const floor=S.area==='floor';
+  S.practice = {type:psChoice, diff:psDiff, g:psG, label: (floor?'The Buyer':'The Rep')+' · '+psChoice};
+  S.practiceMsgs = [];
+  $('ppTitle').textContent = `Practice It: ${psChoice} (${psDiff})`;
+  $('ppSub').textContent = floor ? 'You are the salesperson. Type or speak your reply, then hit Send.' : 'You are the manager. Type or speak your reply, then hit Send.';
+  $('ppTranscript').innerHTML=''; $('ppDebrief').innerHTML='';
+  showRoomPanel('practicePanel');
+  const box=$('ppTranscript');
+  const th=thinking(box, floor?'Your buyer is on the way in':'Your rep is on the way in');
+  const opener = floor
+    ? 'Begin the scene. Open with your first line as the buyer, as the conversation starts (for example, picking up a call or starting a scheduled meeting). One to three sentences.'
+    : 'Begin the scene. Open with your first line as the rep, walking into a one-on-one with your manager. One to three sentences.';
+  try{
+    const txt = await ai(practiceSystem(), [{role:'user', content:opener}], 400);
+    th.remove();
+    S.practiceMsgs.push({role:'user', content:opener},{role:'assistant', content:txt});
+    await playTurns([{speaker:'partner', text:txt}], box, resolver(S.area));
+  }catch(err){ th.remove(); toast(err.message); }
+}
+async function practiceSend(){
+  const text=ppBox.get(); if(!text){ toast('Type or speak your reply first'); return; }
+  ppBox.stopMic(); ppBox.clear(); stopAll(true);
+  const box=$('ppTranscript');
+  addMsg(box,'user',text,resolver(S.area));
+  S.practiceMsgs.push({role:'user', content:text});
+  const th=thinking(box,'Thinking');
+  try{
+    const txt = await ai(practiceSystem(), S.practiceMsgs.slice(-30), 400);
+    th.remove();
+    S.practiceMsgs.push({role:'assistant', content:txt});
+    await playTurns([{speaker:'partner', text:txt}], box, resolver(S.area));
+  }catch(err){ th.remove(); S.practiceMsgs.pop(); toast(err.message); }
+}
+function practiceLog(){
+  const floor=S.area==='floor';
+  return S.practiceMsgs.slice(1).map(m=>`${m.role==='user'?(floor?'SALESPERSON (user)':'MANAGER (user)'):(floor?'BUYER':'REP')}: ${m.content}`).join('\n');
+}
+async function practiceHint(){
+  const box=$('ppTranscript'); const th=thinking(box,'The coach is leaning over');
+  const coach = castFor(S.area)[0];
+  try{
+    const txt = await ai(`${RULES}\nYou are the ${coach.role}, whispering one quick tip to the user during a practice role-play. 1–3 sentences: what to say or ask next and why. Bold the key idea.`,
+      [{role:'user', content:`SETUP:\n${setupText()}\nPRACTICE PARTNER: ${S.practice.type} (${S.practice.diff})\n\nCONVERSATION SO FAR:\n${practiceLog()||'(just started)'}\n\nGive the hint.`}], 300);
+    th.remove();
+    await playTurns([{speaker:'hint', text:txt}], box, resolver(S.area));
+  }catch(err){ th.remove(); toast(err.message); }
+}
+async function practiceEnd(){
+  stopAll(true); ppBox.stopMic();
+  const floor=S.area==='floor';
+  const areas = floor ? ['Discovery','Objections','Next Step'] : ['Listening','Clear Expectations','Action Plan'];
+  const coach = castFor(S.area)[0];
+  const out=$('ppDebrief');
+  out.innerHTML = '<div class="thinking">The '+coach.role+' is writing your debrief</div>';
+  try{
+    const txt = await ai(`${RULES}\nYou are the ${coach.role} giving a debrief after a practice role-play. Be honest, specific and encouraging. Quote the user's own lines when useful.
+Return ONLY JSON: {"scores":[{"area":"${areas[0]}","rating":"Strong|Getting There|Work On It","note":"one sentence"},{"area":"${areas[1]}",...},{"area":"${areas[2]}",...}],"debrief":"markdown with sections: ### What Worked, ### What to Fix, ### Better Lines to Try (3–5 lines they could have said), ### Practice Next"}`,
+      [{role:'user', content:`SETUP:\n${setupText()}\nTOPIC: ${S.topic}\nPRACTICE PARTNER: ${S.practice.type} (${S.practice.diff})\n\nCONVERSATION:\n${practiceLog()||'(the user ended before saying anything)'}`}], 2000);
+    const j=parseJSON(txt);
+    const cls = r => /strong/i.test(r)?'s':/getting/i.test(r)?'g':'w';
+    const arrow = r => /strong/i.test(r)?'↑':/getting/i.test(r)?'→':'↓';
+    out.innerHTML = `<h3 style="margin-top:14px">Your Scorecard</h3><div class="score">${(j.scores||[]).map(s=>`<div class="sc ${cls(s.rating)}"><div class="ar">${arrow(s.rating)}</div><div class="lv">${esc(s.rating)}</div><div style="font-weight:700">${esc(s.area)}</div><div class="small muted">${esc(s.note||'')}</div></div>`).join('')}</div><div class="md">${md(j.debrief||'')}</div>
+    <div class="actions"><button class="btn primary" id="ppAgain">Try Again</button><button class="btn" id="ppCopyDeb">Copy Debrief</button><button class="btn" id="ppBackMeet">Back to the Meeting</button></div>`;
+    linkTerms(out);
+    S.history.push({speaker:'Practice debrief', text:`${(j.scores||[]).map(s=>s.area+': '+s.rating).join(', ')}\n${j.debrief||''}`});
+    $('ppAgain').onclick = startPractice;
+    $('ppCopyDeb').onclick = () => { navigator.clipboard.writeText(out.innerText); toast('Debrief copied'); };
+    $('ppBackMeet').onclick = () => showRoomPanel('meetPanel');
+  }catch(err){ out.innerHTML=''; toast(err.message); }
+}
+
+/* =========================================================
+   SUMMARY
+   ========================================================= */
+async function makeSummary(){
+  stopAll(true);
+  if(!S.history.length){ toast('Start a meeting first'); return; }
+  showRoomPanel('sumPanel');
+  $('sumBody').innerHTML='<div class="thinking">Mr. Paul is writing up the meeting</div>'; $('sumAnswers').innerHTML=''; S.sumQA=[];
+  try{
+    const txt = await ai(`${RULES}\nYou are Mr. Paul writing the meeting summary. Make it thorough: about 800–1,000 words. Use markdown with these sections:
+### The Big Idea
+### Key Takeaways
+### How It Applies to Your Setup
+### Scripts, Questions and Checklists to Use
+### Common Mistakes to Avoid
+### Words to Know (plain-English definitions of the sales terms that came up)
+### Your Next Steps This Week`,
+      [{role:'user', content:`SETUP:\n${setupText()}\nROOM: ${S.area==='floor'?'The Sales Floor':"The Manager's Office"}\nTOPIC: ${S.topic}\n\nTRANSCRIPT:\n${transcriptText(14000)}`}], 3500);
+    S.summary = txt;
+    $('sumBody').innerHTML = md(txt);
+    linkTerms($('sumBody'));
+  }catch(err){ $('sumBody').innerHTML=''; toast(err.message); }
+}
+function download(name, text){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'})); a.download=name; a.click();
+}
+async function sumAsk(){
+  const q=sumAskBox.get(); if(!q){ toast('Type or speak your question first'); return; }
+  sumAskBox.stopMic(); sumAskBox.clear();
+  const out=$('sumAnswers');
+  out.insertAdjacentHTML('beforeend', `<p><b>You:</b> ${esc(q)}</p><div class="thinking">Thinking</div>`);
+  try{
+    const txt = await ai(`${RULES}\nYou are Mr. Paul answering a follow-up question about the meeting summary. Be clear and practical. If you need a detail to answer correctly, ask one clarifying question.`,
+      [{role:'user', content:`SETUP:\n${setupText()}\nSUMMARY:\n${S.summary}\n\nQUESTION: ${q}`}], 1500);
+    out.querySelector('.thinking')?.remove();
+    out.insertAdjacentHTML('beforeend', `<div>${md(txt)}</div><hr style="border-color:var(--line)">`);
+    linkTerms(out);
+  }catch(err){ out.querySelector('.thinking')?.remove(); toast(err.message); }
+}
+
+/* =========================================================
+   SALES EDUCATION
+   ========================================================= */
+let gTab='seller';
+function renderGloss(){
+  const q = (glossSearch?.get()||'').toLowerCase();
+  const list = GLOSSARY[gTab].filter(g=>!q || (g[0]+' '+g[1]).toLowerCase().includes(q));
+  $('glossList').innerHTML = list.map(g=>`<div class="gitem"><div class="gt">${esc(g[0])}</div><div>${esc(g[1])}</div><div class="ge">Example: ${esc(g[2])}</div></div>`).join('') || '<div class="muted">No match. Ask about it below.</div>';
+  document.querySelectorAll('[data-gtab]').forEach(b=>b.classList.toggle('on', b.dataset.gtab===gTab));
+}
+function renderConcepts(){
+  $('concGroups').innerHTML = CONCEPTS.map((c,i)=>`<div class="cg"><h3>${i+1}. ${esc(c.g)}</h3><div class="chips">${c.items.map(it=>`<button class="chip" data-concept="${esc(it)}" data-group="${esc(c.g)}">${esc(it)}</button>`).join('')}</div></div>`).join('');
+}
+async function openLesson(concept, group){
+  stopAll(false);
+  S.lesson={concept, group, text:''}; S.lessonQA=[];
+  show('lessonPanel'); $('lessonAnswers').innerHTML='';
+  $('lessonBody').innerHTML = `<h3>${esc(concept)}</h3><div class="thinking">Mr. Paul is pulling up the lesson</div>`;
+  $('lessonPanel').scrollIntoView({behavior:'smooth', block:'start'});
+  try{
+    const txt = await ai(`${RULES}\nYou are Mr. Paul teaching a short Sales Education lesson. About 450–600 words, markdown, with these sections:
+### In Plain English
+### Why It Matters
+### How It Works (steps or parts)
+### Example${S.setup.sell?' (tailored to the user setup)':''}
+### Common Mistakes
+### Try It
+Start directly with the first heading. No title line.`,
+      [{role:'user', content:`CONCEPT: ${concept} (group: ${group})\nUSER SETUP (optional):\n${setupText()}`}], 2000);
+    S.lesson.text = txt;
+    $('lessonBody').innerHTML = `<h3 style="color:var(--accent2);font-size:1.4rem">${esc(concept)}</h3>${md(txt)}`;
+    linkTerms($('lessonBody'));
+    if(S.voiceOn){ playTurns([{speaker:'paul', text: txt.split(/\n#{1,6}\s/)[0].replace(/^#{1,6}.*\n/,'').slice(0,600)}], document.createElement('div'), resolver('floor')); }
+  }catch(err){ $('lessonBody').innerHTML=''; toast(err.message); }
+}
+async function lessonAskSend(){
+  const q=lessonAsk.get(); if(!q){ toast('Type or speak your question first'); return; }
+  lessonAsk.stopMic(); lessonAsk.clear();
+  const out=$('lessonAnswers');
+  out.insertAdjacentHTML('beforeend', `<p><b>You:</b> ${esc(q)}</p><div class="thinking">Thinking</div>`);
+  try{
+    const txt = await ai(`${RULES}\nYou are Mr. Paul answering a follow-up question about a Sales Education lesson. Clear, practical, plain English. Ask one clarifying question if you need it to answer correctly.`,
+      [{role:'user', content:`LESSON: ${S.lesson?.concept}\n${S.lesson?.text||''}\n\nUSER SETUP:\n${setupText()}\n\nQUESTION: ${q}`}], 1500);
+    out.querySelector('.thinking')?.remove();
+    out.insertAdjacentHTML('beforeend', `<div>${md(txt)}</div><hr style="border-color:var(--line)">`);
+    linkTerms(out);
+  }catch(err){ out.querySelector('.thinking')?.remove(); toast(err.message); }
+}
+async function termAskGo(){
+  const q=termAsk.get(); if(!q){ toast('Type or speak a term first'); return; }
+  termAsk.stopMic();
+  $('termAnswer').innerHTML='<div class="thinking">Looking it up</div>';
+  try{
+    const txt = await ai(`${RULES}\nExplain a sales term like a glossary entry: **Term**, a one- or two-sentence plain-English definition, then "Example:" with one realistic example, then one sentence on why it matters. If it isn't a real sales term, say so kindly and suggest the closest one.`,
+      [{role:'user', content:`TERM: ${q}\nUSER SETUP (optional):\n${setupText()}`}], 600);
+    $('termAnswer').innerHTML = md(txt);
+  }catch(err){ $('termAnswer').innerHTML=''; toast(err.message); }
+}
+
+/* =========================================================
+   WIRE UP
+   ========================================================= */
+function init(){
+  // Banner
+  $('banner').innerHTML = BANNER.map(b=>`<div class="tile"><img src="${IMG_BASE}${b.img}" alt="${esc(b.label)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="fb" style="display:none">${esc(b.label)}</div></div>`).join('');
+
+  // Input boxes
+  ownBox = inputBox($('ownTopicBox'), {rows:2, ex:'Example: How do I follow up after a demo when the buyer goes quiet?'});
+  reviewBox = inputBox($('reviewBox'), {rows:5, ex:'Example: paste your cold email, a voicemail script or notes from a sales call'});
+  askBox = inputBox($('askBox'), {rows:2, ex:'Example: What if the buyer says they need to check with their boss?'});
+  ppBox = inputBox($('ppBox'), {rows:2, ex:'Example: "Thanks for taking the time. What made you open to talking today?"', onEnter:practiceSend});
+  sumAskBox = inputBox($('sumAskBox'), {rows:2, ex:'Example: Can you turn step 3 into a checklist I can print?'});
+  glossSearch = inputBox($('glossSearchBox'), {single:true, ex:'Example: pipeline, quota, champion'});
+  glossSearch.field.addEventListener('input', renderGloss);
+  termAsk = inputBox($('termAskBox'), {single:true, ex:'Example: net revenue retention, land and expand', onEnter:termAskGo});
+  lessonAsk = inputBox($('lessonAskBox'), {rows:2, ex:'Example: How is this different for small businesses?'});
+
+  // Start cards
+  document.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{
+    const go=c.dataset.go;
+    if(go==='edu'){ goEdu(); return; }
+    S.area=go;
+    if(S.setup.sell && S.setup.size && S.setup.title) goRoom(); else goSetup(go);
+  });
+
+  // Setup
+  $('setupGo').onclick = () => {
+    const missing = readSetup();
+    if(setupReturn==='edu'){ goEdu(); return; }
+    if(missing.length){ $('setupMsg').textContent = 'Please pick: '+missing.join(', ')+'.'; return; }
+    goRoom();
+  };
+  $('setupBack').onclick = () => { if(setupReturn==='edu') goEdu(); else if(S.setup.sell && S.area && S.area!=='edu' && $('scrRoom').dataset.visited) goRoom(); else goStart(); };
+
+  // Team
+  $('teamBtn').onclick = () => { const p=$('teamPanel'); if(p.classList.contains('hidden')){ renderTeamPanel(); show('teamPanel'); } else show('teamPanel',false); };
+
+  // Topics
+  $('topicGrid').onclick = e => { const b=e.target.closest('[data-ti]'); if(!b) return; const t=TOPICS[S.area][+b.dataset.ti]; startMeeting(t.t, meetingRequest(t), t.t); };
+  $('ownTopicGo').onclick = () => {
+    const v=ownBox.get(); if(!v){ toast('Type or speak your topic first'); return; }
+    ownBox.stopMic();
+    startMeeting(v, meetingRequest({t:v, d:'the user\'s own topic'}), 'Your Topic: '+v);
+  };
+  $('reviewFile').onchange = e => { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>reviewBox.set(String(r.result).slice(0,12000)); r.readAsText(f); };
+  $('reviewGo').onclick = () => {
+    const v=reviewBox.get(); if(!v){ toast('Paste or upload something to review first'); return; }
+    reviewBox.stopMic();
+    startMeeting('Review My Work', `REVIEW MY WORK. The user shared this for the team to review:\n"""\n${v.slice(0,12000)}\n"""\nMr. Paul opens in 1–2 sentences. Then the team reviews it in about 10–12 turns: what's working, what to fix and why, specific rewrites of the weakest lines (keep them short), and how it fits the buyer in the setup. Mr. Paul closes by suggesting Practice It.`, 'Review My Work');
+  };
+
+  // Meeting actions
+  $('aAsk').onclick = () => followUp('question');
+  $('aInterrupt').onclick = () => followUp('interrupt');
+  $('aMoreTopic').onclick = goDeeper;
+  $('aPractice').onclick = openPracticeSetup;
+  $('aSummary').onclick = makeSummary;
+  $('aTopics').onclick = () => { stopAll(false); showRoomPanel('topicPanel'); };
+
+  // Practice
+  $('psGo').onclick = startPractice;
+  $('psBack').onclick = () => showRoomPanel(S.history.length?'meetPanel':'topicPanel');
+  $('ppSend').onclick = practiceSend;
+  $('ppHint').onclick = practiceHint;
+  $('ppEnd').onclick = practiceEnd;
+  $('ppQuit').onclick = () => { stopAll(false); ppBox.stopMic(); showRoomPanel(S.history.length?'meetPanel':'topicPanel'); };
+
+  // Summary
+  $('sDlSum').onclick = () => download('Sales-Meeting-Summary.txt', `THE SALES MEETING: SUMMARY\nTopic: ${S.topic}\n\n${setupText()}\n\n${S.summary}`);
+  $('sDlTr').onclick = () => download('Sales-Meeting-Transcript.txt', `THE SALES MEETING: TRANSCRIPT\nTopic: ${S.topic}\n\n${setupText()}\n\n` + S.history.map(h=>`${h.speaker}: ${h.text.replace(/\*\*/g,'')}`).join('\n\n'));
+  $('sCopy').onclick = () => { navigator.clipboard.writeText(S.summary); toast('Summary copied'); };
+  $('sOther').onclick = () => {
+    navigator.clipboard.writeText(`Please take another look at this sales lesson summary. Add anything important that's missing, point out anything you'd do differently, and give me one more example for my situation.\n\n${setupText()}\n\n${S.summary}`);
+    toast('Copied. Paste it into ChatGPT, Gemini or any AI');
+  };
+  $('sBack').onclick = () => showRoomPanel('meetPanel');
+  $('sAsk').onclick = sumAsk;
+
+  // Education
+  $('tGloss').onclick = () => { $('tGloss').classList.add('on'); $('tConc').classList.remove('on'); show('eduGloss'); show('eduConc',false); };
+  $('tConc').onclick = () => { $('tConc').classList.add('on'); $('tGloss').classList.remove('on'); show('eduConc'); show('eduGloss',false); };
+  document.querySelectorAll('[data-gtab]').forEach(b=>b.onclick=()=>{ gTab=b.dataset.gtab; renderGloss(); });
+  $('concGroups').onclick = e => { const b=e.target.closest('[data-concept]'); if(!b) return; openLesson(b.dataset.concept, b.dataset.group); };
+  $('termAskGo').onclick = termAskGo;
+  $('lessonAskGo').onclick = lessonAskSend;
+  $('lessonCopy').onclick = () => { navigator.clipboard.writeText(`${S.lesson?.concept}\n\n${S.lesson?.text||''}`); toast('Lesson copied'); };
+  $('lessonClose').onclick = () => { stopAll(false); show('lessonPanel',false); };
+
+  // Controls
+  $('cMute').onclick = () => { S.voiceOn=!S.voiceOn; $('cMute').textContent='Voice: '+(S.voiceOn?'On':'Off'); $('cMute').classList.toggle('on',S.voiceOn); if(!S.voiceOn && currentAudio){ currentAudio.pause(); currentAudio.dispatchEvent(new Event('ended')); } if(!S.voiceOn && 'speechSynthesis' in window) speechSynthesis.cancel(); };
+  $('cSpeed').oninput = e => { S.speed=+e.target.value; if(currentAudio) currentAudio.playbackRate=S.speed; };
+  $('cPause').onclick = () => {
+    S.paused=!S.paused; $('cPause').textContent = S.paused?'Continue':'Pause';
+    if(currentAudio){ S.paused?currentAudio.pause():currentAudio.play(); }
+    if('speechSynthesis' in window){ S.paused?speechSynthesis.pause():speechSynthesis.resume(); }
+  };
+  $('cStop').onclick = () => stopAll(true);
+  $('cRestart').onclick = () => {
+    const a=S.lastAction;
+    if(S.area==='edu'){ if(S.lesson) openLesson(S.lesson.concept, S.lesson.group); else toast('Nothing to restart yet'); return; }
+    if(a && a.type==='meeting') startMeeting(a.topicTitle, a.request, a.title);
+    else if(S.topic) startMeeting(S.topic, meetingRequest({t:S.topic,d:''}), S.topic);
+    else toast('Nothing to restart yet');
+  };
+  $('cClose').onclick = () => {
+    stopAll(false);
+    if(S.area==='edu'){ show('lessonPanel',false); return; }
+    if(!$('scrRoom').classList.contains('hidden')){ showRoomPanel('topicPanel'); show('teamPanel',false); return; }
+    goStart();
+  };
+  $('cHome').onclick = goStart;
+
+}
+init();
+</script>
+</body>
+</html>
