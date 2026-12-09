@@ -962,7 +962,7 @@ function setupBarHTML(){
    ========================================================= */
 let setupReturn = null;
 function goStart(){
-  stopAll(false);
+  ACTION_SEQ++; stopAll(false);
   ['scrSetup','scrRoom','scrEdu'].forEach(id=>show(id,false)); show('scrStart');
   S.area=null; S.history=[]; S.topic=null; S.summary=''; S.practice=null;
   window.scrollTo({top:0,behavior:'smooth'});
@@ -1007,21 +1007,45 @@ function renderTopics(){
 }
 let ownBox, reviewBox, askBox, ppBox, sumAskBox, glossSearch, termAsk, lessonAsk;
 
+let ACTION_SEQ = 0;   // bumps whenever the user starts something new
 async function startMeeting(topicTitle, request, title){
   stopAll(false);
+  const mySeq = ++ACTION_SEQ;
   S.topic = topicTitle; S.history=[]; S.summary=''; S.lastAction = {type:'meeting', topicTitle, request, title};
   $('meetTitle').textContent = title || topicTitle;
   $('transcript').innerHTML='';
   showRoomPanel('meetPanel');
   renderAskTo();
   const box=$('transcript');
+  const res = resolver(S.area);
   const th = thinking(box, 'The team is getting ready');
   try{
-    const txt = await ai(meetingSystem(), [{role:'user', content: request}], 4000);
+    // PART 1: a quick opening so people start talking in seconds
+    const txt1 = await ai(meetingSystem(), [{role:'user', content: request + `\n\nPART 1 ONLY: return just the first 3 turns: Mr. Paul's short opening, then two team turns covering what this is and why it matters. Stop there; the rest comes next.`}], 900);
     th.remove();
-    const j = parseJSON(txt);
-    await playTurns(j.turns||[], box, resolver(S.area));
-    if(j.clarify) showClarify(j.clarify);
+    if(mySeq!==ACTION_SEQ) return;
+    const j1 = parseJSON(txt1);
+    const part1 = j1.turns||[];
+    // PART 2: start writing the rest right away, while part 1 plays
+    const opening = part1.map(t=>`${res(t.speaker).name}: ${t.text}`).join('\n\n');
+    const p2 = ai(meetingSystem(), [{role:'user', content: request + `\n\nThe meeting has already started. Here is what was said so far:\n${opening}\n\nPART 2: continue the same meeting from here with about 10 more turns. Don't repeat the opening. Cover the step-by-step how-to, a concrete example tailored to the setup (sample lines or questions), common mistakes, and one quick tip to try this week. End with Mr. Paul's close inviting a question, Go Deeper, or Practice It.`}], 3500)
+      .then(t=>parseJSON(t)).catch(e=>({error:e.message}));
+    const playP = playTurns(part1, box, res);
+    const myPid = PLAY_ID;
+    await playP;
+    if(mySeq!==ACTION_SEQ) return;
+    let wait = null;
+    const j2probe = await Promise.race([p2, sleep(300).then(()=>null)]);
+    if(!j2probe) wait = thinking(box, 'The team is picking it back up');
+    const j2 = await p2;
+    if(wait) wait.remove();
+    if(mySeq!==ACTION_SEQ) return;
+    if(j2.error){ addMsg(box,'sys','The rest of the meeting didn\'t load. Hit Restart or ask a question to keep going.',()=>({name:'Notice',color:'#fbbf24'})); return; }
+    const part2 = j2.turns||[];
+    if(PLAY_ID===myPid) await playTurns(part2, box, res);
+    else part2.forEach(t=>addMsg(box, t.speaker, t.text, res));   // user hit Stop: show the rest quietly
+    const clar = j2.clarify || j1.clarify;
+    if(clar && mySeq===ACTION_SEQ) showClarify(clar);
   }catch(err){ th.remove(); addMsg(box,'sys',err.message,()=>({name:'Notice',color:'#fbbf24'})); }
 }
 function meetingRequest(topic){
@@ -1045,6 +1069,7 @@ $('askTo').onclick = e => { const b=e.target.closest('[data-ask]'); if(!b) retur
 async function followUp(kind){
   const text = askBox.get();
   if(!text){ toast('Type or speak your question first'); return; }
+  ACTION_SEQ++;
   askBox.stopMic(); askBox.clear();
   stopAll(true);
   const box=$('transcript');
@@ -1066,7 +1091,7 @@ async function followUp(kind){
   }catch(err){ th.remove(); toast(err.message); }
 }
 async function goDeeper(){
-  stopAll(true);
+  ACTION_SEQ++; stopAll(true);
   const box=$('transcript'); const th=thinking(box);
   try{
     const txt = await ai(meetingSystem(), [{role:'user', content:`MEETING TOPIC: ${S.topic}\n\nTRANSCRIPT SO FAR:\n${transcriptText()}\n\nGo deeper: the team adds the next level on this topic for the user's setup. Cover advanced points, a second example, and a mini-script or checklist. 6–8 turns. Don't repeat what was said.`}], 3000);
@@ -1081,7 +1106,7 @@ async function goDeeper(){
    ========================================================= */
 let psChoice=null, psDiff='Medium', psG='m';
 function openPracticeSetup(){
-  stopAll(true);
+  ACTION_SEQ++; stopAll(true);
   const floor = S.area==='floor';
   $('psTitle').textContent = floor ? 'Practice It: pick your buyer' : 'Practice It: pick the rep you\'ll coach';
   $('psSub').textContent = floor
@@ -1194,7 +1219,7 @@ Return ONLY JSON: {"scores":[{"area":"${areas[0]}","rating":"Strong|Getting Ther
    SUMMARY
    ========================================================= */
 async function makeSummary(){
-  stopAll(true);
+  ACTION_SEQ++; stopAll(true);
   if(!S.history.length){ toast('Start a meeting first'); return; }
   showRoomPanel('sumPanel');
   $('sumBody').innerHTML='<div class="thinking">Mr. Paul is writing up the meeting</div>'; $('sumAnswers').innerHTML=''; S.sumQA=[];
@@ -1347,7 +1372,7 @@ function init(){
   $('aMoreTopic').onclick = goDeeper;
   $('aPractice').onclick = openPracticeSetup;
   $('aSummary').onclick = makeSummary;
-  $('aTopics').onclick = () => { stopAll(false); showRoomPanel('topicPanel'); };
+  $('aTopics').onclick = () => { ACTION_SEQ++; stopAll(false); showRoomPanel('topicPanel'); };
 
   // Practice
   $('psGo').onclick = startPractice;
@@ -1395,7 +1420,7 @@ function init(){
     else toast('Nothing to restart yet');
   };
   $('cClose').onclick = () => {
-    stopAll(false);
+    ACTION_SEQ++; stopAll(false);
     if(S.area==='edu'){ show('lessonPanel',false); return; }
     if(!$('scrRoom').classList.contains('hidden')){ showRoomPanel('topicPanel'); show('teamPanel',false); return; }
     goStart();
