@@ -41,6 +41,7 @@ module.exports = async (req, res) => {
       body: JSON.stringify({
         model: process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
         max_tokens,
+        thinking: { type: 'disabled' }, // no hidden thinking first: faster, and it can't use up the room for the answer
         system,
         messages: clean
       })
